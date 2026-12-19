@@ -118,7 +118,7 @@ class ScreenSleepInhibitor:
             import wx
 
             app = wx.GetApp()
-            if app is not None:
+            if isinstance(app, wx.App):
                 top = app.GetTopWindow()
                 if top is not None:
                     return top.GetHandle()

@@ -10,7 +10,7 @@ def select_file(
     with wx.FileDialog(
         parent=parent,
         message=message,
-        defaultDir=default_dir,
+        defaultDir=default_dir or "",
         wildcard=wildcard,
         style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
     ) as fileDialog:
