@@ -80,25 +80,29 @@ def _has_default_value(
     return value == default_value
 
 
-def _set_value(control: wx.TextEntry | wx.CheckBox | wx.ListBox, value: Any):
+def _set_value(control: wx.Object, value: Any) -> None:
     if isinstance(control, wx.TextCtrl):
         control.ChangeValue(str(value))
     elif isinstance(control, wx.ComboBox):
         control.SetValue(value)
     elif isinstance(control, wx.ListBox):
         control.SetStringSelection(value)
-    else:
+    elif isinstance(control, (wx.TextEntry, wx.CheckBox)):
         control.SetValue(value)
+    else:
+        raise TypeError(f"Unsupported control type: {type(control).__name__}")
 
 
-def _get_value(control: wx.TextEntry | wx.CheckBox | wx.ListBox) -> str | None:
+def _get_value(control: wx.Object) -> str | bool | None:
     if isinstance(control, wx.ListBox):
         selection = control.GetSelection()
         if selection != wx.NOT_FOUND:
             return control.GetString(selection)
         return None
-    else:
+    elif isinstance(control, (wx.TextEntry, wx.CheckBox)):
         return control.GetValue()
+    else:
+        raise TypeError(f"Unsupported control type: {type(control).__name__}")
 
 
 TOOLTIP_DEFAULT = N_("Reset to the default value.")
@@ -156,7 +160,7 @@ class ConfigOptionValidator(wx.Validator):
         value = _get_value(control)
 
         display_map = self.config_option_definition.valid_values_display
-        if display_map and value is not None:
+        if display_map and isinstance(value, str):
             reverse_map = {v: k for k, v in display_map.items()}
             value = reverse_map.get(value, value)
 
@@ -167,11 +171,14 @@ class ConfigOptionValidator(wx.Validator):
             control.SetToolTip("\n".join(validation_errors))
             control.SetFocus()
             control.Refresh()
-            control.GetParent().GetParent().ScrollChildIntoView(control.GetParent())
+            section_panel = control.GetParent()
+            scrolled_panel = section_panel.GetParent()
+            if isinstance(scrolled_panel, wx.lib.scrolledpanel.ScrolledPanel):
+                scrolled_panel.ScrollChildIntoView(section_panel)
             return False
         else:
             control.SetBackgroundColour(wx.NullColour)
-            control.SetToolTip(None)
+            control.UnsetToolTip()
             control.Refresh()
             return True
 
@@ -286,7 +293,9 @@ class ConfigSectionPanel(wx.Panel):
         dialog=None,
         **kwargs,
     ):
-        wx.Panel.__init__(self, *args, **kwargs, name=config_section_definition.name)
+        wx.Panel.__init__(  # type: ignore[call-overload]  # *args/**kwargs forwarded to wx overloads
+            self, *args, **kwargs, name=config_section_definition.name
+        )
 
         self.logger = logging.getLogger(self.__class__.__name__)
 
@@ -296,7 +305,7 @@ class ConfigSectionPanel(wx.Panel):
         self.state_provider = state_provider
         self._dialog = dialog
 
-        self.options_sizer = None
+        self.options_sizer: wx.FlexGridSizer | None = None
 
         self._tracking_controls: dict[str, wx.Window] = {}
         self._tracking_dirty: dict[str, bool] = {}
@@ -373,11 +382,7 @@ class ConfigSectionPanel(wx.Panel):
                         self.state_provider.set_runtime_value(option_definition, value)
                         # Defer dirty clear so stale wx.CallAfter updates from
                         # before/ during save are processed first and skipped.
-                        wx.CallAfter(
-                            lambda n=option_name: self._tracking_dirty.update(
-                                {n: False}
-                            )
-                        )
+                        wx.CallAfter(self._tracking_dirty.update, {option_name: False})
         else:
             section_name = self.config_section_definition.name
             for option_name, control in self._tracking_controls.items():
@@ -393,11 +398,7 @@ class ConfigSectionPanel(wx.Panel):
                         group = option_definition.runtime_state_group
                         value = _get_value(control)
                         group.set_value(section_name, option_definition, value)
-                        wx.CallAfter(
-                            lambda n=option_name: self._tracking_dirty.update(
-                                {n: False}
-                            )
-                        )
+                        wx.CallAfter(self._tracking_dirty.update, {option_name: False})
 
     def _create_widgets(self) -> None:
         main_sizer = wx.BoxSizer(wx.VERTICAL)
@@ -460,7 +461,10 @@ class ConfigSectionPanel(wx.Panel):
             )
 
             valid_values = option_definition.get_valid_values()
-            if ConfigSectionPanel._use_combo_box_for(valid_values):
+            option_input: wx.Control
+            if valid_values is not None and ConfigSectionPanel._use_combo_box_for(
+                valid_values
+            ):
                 display_map = option_definition.valid_values_display
                 if display_map:
                     choices = [display_map.get(val, str(val)) for val in valid_values]
@@ -708,6 +712,8 @@ class ConfigSectionPanel(wx.Panel):
 
     def _mark_dirty_if_tracking(self, event: wx.CommandEvent):
         control = event.GetEventObject()
+        if not isinstance(control, wx.Window):
+            return
         option_name = control.GetName()
         if option_name in self._tracking_controls:
             self._tracking_dirty[option_name] = True
@@ -760,14 +766,14 @@ class ConfigSectionPanel(wx.Panel):
     def _fire_on_change(self, event: wx.CommandEvent):
         """Fire the on_change callback for the option that triggered the event."""
         window = event.GetEventObject()
-        if window is None:
+        if not isinstance(window, wx.Window):
             return
         option_name = window.GetName()
         option_def = self.config_section_definition.option_definitions.get(option_name)
         if option_def is not None and option_def.on_change is not None:
             value = _get_value(window)
             display_map = option_def.valid_values_display
-            if display_map and value is not None:
+            if display_map and isinstance(value, str):
                 reverse_map = {v: k for k, v in display_map.items()}
                 value = reverse_map.get(value, value)
             option_def.on_change(value)
@@ -889,7 +895,8 @@ class ConfigSectionPanel(wx.Panel):
         if option_input is not None:
             section_panel = option_input.GetParent()
             scrolled_panel = section_panel.GetParent()
-            scrolled_panel.ScrollChildIntoView(section_panel)
+            if isinstance(scrolled_panel, wx.lib.scrolledpanel.ScrolledPanel):
+                scrolled_panel.ScrollChildIntoView(section_panel)
             if option_input.IsShownOnScreen() and option_input.IsEnabled():
                 option_input.SetFocus()
 
@@ -1064,7 +1071,7 @@ class ConfigDialog(wx.Dialog):
         on_save: Callable[[], None] | None = None,
         **kwargs,
     ):
-        wx.Dialog.__init__(
+        wx.Dialog.__init__(  # type: ignore[call-overload]  # *args/**kwargs forwarded to wx overloads
             self, *args, **kwargs, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
 
@@ -1074,7 +1081,7 @@ class ConfigDialog(wx.Dialog):
         self.state_providers = state_providers if state_providers is not None else {}
         self._on_save_callback = on_save
 
-        self.sections_sizer = None
+        self.sections_sizer: wx.BoxSizer | None = None
         self._panels: list[ConfigSectionPanel] = []
 
         self.SetMinSize(self.GetParent().GetMinSize())

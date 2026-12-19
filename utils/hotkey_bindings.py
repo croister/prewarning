@@ -238,7 +238,7 @@ class HotKeyBindingDefinition:
         description: str,
         alternate_hotkeys: list[HotKeyDefinition] | None = None,
         hidden: bool = False,
-        window_id: wx.WindowIDRef = None,
+        window_id: wx.WindowIDRef | None = None,
         bitmap_name: str | None = None,
     ):
         super().__init__()

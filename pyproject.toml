@@ -56,6 +56,10 @@ ignore_missing_imports = true
 target-version = "py314"
 exclude = ["dist", "build"]
 
+[tool.ruff.lint]
+# ruff 0.17 dropped flake8-datetimez from the defaults; keep naive-datetime checks.
+extend-select = ["DTZ"]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

@@ -905,7 +905,9 @@ class ConfigSelectorDefinition:
 
         self.logger.debug(self)
 
-    def select(self, parent: wx.Window = None) -> SelectionResult | SelectionError:
+    def select(
+        self, parent: wx.Window | None = None
+    ) -> SelectionResult | SelectionError:
         from utils.config import Config
 
         arg_names = inspect.getfullargspec(self.function)[0]
