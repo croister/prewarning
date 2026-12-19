@@ -2,6 +2,10 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "labels": ["dependencies"],
+  "vulnerabilityAlerts": {
+    "groupName": "Security updates",
+    "labels": ["dependencies", "security"]
+  },
   "packageRules": [
     {
       "matchManagers": ["github-actions"],
