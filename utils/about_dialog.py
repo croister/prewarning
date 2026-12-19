@@ -83,7 +83,8 @@ class AboutDialog(wx.Frame):
         wx.CallAfter(self._fit_to_dialog)
 
     def _fit_to_dialog(self):
-        w, h = self._html.GetVirtualSize()
+        size = self._html.GetVirtualSize()
+        w, h = size.GetWidth(), size.GetHeight()
         if w > 0 and h > 0:
             self._html.SetMinSize(wx.Size(w, h))
         self.Fit()

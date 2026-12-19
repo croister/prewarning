@@ -50,7 +50,7 @@ class TestSelectFile:
         mock_ctor.assert_called_once_with(
             parent=parent,
             message="Select a file",
-            defaultDir=None,
+            defaultDir="",
             wildcard="",
             style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
         )

@@ -185,9 +185,15 @@ class ControlWindow(wx.Frame):
 
         for label, action_key, art_id in buttons:
             btn = wx.Button(sizer.GetStaticBox(), label=_(label))
-            btn.Bind(wx.EVT_BUTTON, lambda e, key=action_key: self._on_action(key))
+            btn.Bind(wx.EVT_BUTTON, self._make_action_handler(action_key))
             sizer.Add(btn, flag=wx.ALL, border=_INNER_BORDER)
             self._action_buttons.append((label, btn))
+
+    def _make_action_handler(
+        self, action_key: str
+    ) -> Callable[[wx.CommandEvent], None]:
+        """Create a button event handler that runs the quick action for action_key."""
+        return lambda _event: self._on_action(action_key)
 
     def _on_action(self, action_key: str):
         """Handle a quick-action button click."""

@@ -211,7 +211,7 @@ class _NoHighlightGrid(wx.grid.Grid):
 
             # Draw label text
             text = self.GetColLabelValue(col)
-            text_rect = wx.Rect(rect)
+            text_rect = wx.Rect(rect.GetPosition(), rect.GetSize())
             text_rect.Deflate(4, 0)
             hAlign, vAlign = self.GetColLabelAlignment()
             align_flags = 0
@@ -944,7 +944,7 @@ class PreWarning(
             if hotkey_binding.hidden:
                 continue
             menu_item = wx.MenuItem(
-                id=hotkey_binding.window_id,
+                id=hotkey_binding.window_id.GetId(),
                 text=_(hotkey_binding.name),
                 helpString=_(hotkey_binding.description),
             )
@@ -1112,7 +1112,7 @@ class PreWarning(
         self.prewarning_grid.AutoSizeColumns()
 
         self._print_sizes()
-        (grid_width, _grid_height) = self.grid_panel.GetSize()
+        grid_width = self.grid_panel.GetSize().GetWidth()
 
         col_size_leg = self.prewarning_grid.GetColSize(COL_NR_LEG)
         new_col_size_leg = col_size_leg + int(col_size_leg / 3)
@@ -1129,15 +1129,20 @@ class PreWarning(
 
     def _print_sizes(self):
         self.logger.debug("PRINT SIZES")
-        (header_panel_width, header_panel_height) = self.header_panel.GetSize()
+        header_panel_size = self.header_panel.GetSize()
+        header_panel_width = header_panel_size.GetWidth()
+        header_panel_height = header_panel_size.GetHeight()
         self.logger.info(
             "header_panel.GetSize(): %dx%d", header_panel_width, header_panel_height
         )
-        (grid_panel_width, grid__panel_height) = self.grid_panel.GetSize()
+        grid_panel_size = self.grid_panel.GetSize()
+        grid_panel_width = grid_panel_size.GetWidth()
+        grid__panel_height = grid_panel_size.GetHeight()
         self.logger.info(
             "grid_panel.GetSize(): %dx%d", grid_panel_width, grid__panel_height
         )
-        (grid_width, grid_height) = self.prewarning_grid.GetSize()
+        grid_size = self.prewarning_grid.GetSize()
+        grid_width, grid_height = grid_size.GetWidth(), grid_size.GetHeight()
         self.logger.info("prewarning_grid.GetSize(): %dx%d", grid_width, grid_height)
 
     def _on_resize(self, event: wx.SizeEvent):
