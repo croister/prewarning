@@ -152,6 +152,43 @@ jobs:
       - run: uv sync --group dev
       - name: Build with PyInstaller
         run: uv run python scripts/package.py
+      - name: Download Linux packaging tools
+        if: runner.os == 'Linux'
+        env:
+          NFPM_VERSION: 2.49.2
+          NFPM_SHA256: 494554fc9105c0bcea5c5e8e6cb9b4ac155ff5b22f27501c9e9e8d8803ca1c15
+          APPIMAGETOOL_VERSION: 1.9.1
+          APPIMAGETOOL_SHA256: ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
+          APPIMAGE_RUNTIME_VERSION: "20251108"
+          APPIMAGE_RUNTIME_SHA256: 2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d
+        run: |
+          mkdir -p "$RUNNER_TEMP/tools"
+          cd "$RUNNER_TEMP/tools"
+          curl -sSfL -o nfpm.tar.gz "https://github.com/goreleaser/nfpm/releases/download/v${NFPM_VERSION}/nfpm_${NFPM_VERSION}_Linux_x86_64.tar.gz"
+          curl -sSfL -o appimagetool "https://github.com/AppImage/appimagetool/releases/download/${APPIMAGETOOL_VERSION}/appimagetool-x86_64.AppImage"
+          curl -sSfL -o runtime-x86_64 "https://github.com/AppImage/type2-runtime/releases/download/${APPIMAGE_RUNTIME_VERSION}/runtime-x86_64"
+          sha256sum -c <<EOF
+          ${NFPM_SHA256}  nfpm.tar.gz
+          ${APPIMAGETOOL_SHA256}  appimagetool
+          ${APPIMAGE_RUNTIME_SHA256}  runtime-x86_64
+          EOF
+          tar xzf nfpm.tar.gz nfpm
+          chmod +x nfpm appimagetool
+      - name: Build Linux packages
+        if: runner.os == 'Linux'
+        run: >-
+          uv run python scripts/package_linux.py
+          --version "${{ steps.version.outputs.version }}"
+          --nfpm "$RUNNER_TEMP/tools/nfpm"
+          --appimagetool "$RUNNER_TEMP/tools/appimagetool"
+          --appimage-runtime "$RUNNER_TEMP/tools/runtime-x86_64"
+      - name: Upload Linux packages
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-packages-${{ steps.version.outputs.version }}
+          path: dist/packages/*
+          if-no-files-found: error
       - name: Rename dist directory
         shell: bash
         run: |
@@ -166,9 +203,57 @@ jobs:
           name: prewarning-${{ steps.version.outputs.version }}-${{ matrix.target }}
           path: prewarning-${{ steps.version.outputs.version }}-${{ matrix.target }}
 
+  package-test:
+    name: Test (${{ matrix.format }} package)
+    needs: [build]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Ubuntu 24.04 has the oldest glibc (2.39) the packages support.
+          - format: deb
+            image: ubuntu:24.04
+            install: >-
+              apt-get update &&
+              apt-get install -y xvfb xauth ./packages/*.deb
+            install_dir: /opt/prewarning
+            run: prewarning
+          - format: rpm
+            image: fedora:44
+            install: dnf install -y findutils xorg-x11-server-Xvfb xorg-x11-xauth ./packages/*.rpm
+            install_dir: /opt/prewarning
+            run: prewarning
+          - format: AppImage
+            image: ubuntu:24.04
+            install: >-
+              apt-get update &&
+              apt-get install -y xvfb xauth
+              libxcb1 libwayland-client0 libwayland-cursor0 libwayland-egl1 libdrm2
+              fontconfig &&
+              chmod +x packages/*.AppImage
+            # Without FUSE in the container, the AppImage extracts itself
+            # into /tmp; the packages directory must stay untouched.
+            install_dir: packages
+            run: env APPIMAGE_EXTRACT_AND_RUN=1 ./packages/PreWarning-*.AppImage
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.image }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: linux-packages-*
+          path: packages
+          merge-multiple: true
+      - name: Install
+        run: ${{ matrix.install }}
+      - name: Start PreWarning
+        run: sh packaging/linux/smoke_test.sh "${{ matrix.install_dir }}" ${{ matrix.run }}
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build]
+    needs: [build, package-test]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -179,6 +264,11 @@ jobs:
         with:
           pattern: prewarning-*
           path: release-artifacts
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: linux-packages-*
+          path: linux-packages
+          merge-multiple: true
       - name: Create archives and GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -190,7 +280,7 @@ jobs:
           gh release create "${{ github.ref_name }}" \
             --title "${{ github.ref_name }}" \
             --generate-notes \
-            *.zip
+            *.zip ../linux-packages/*
       - uses: actions/checkout@v7
         with:
           ref: master
