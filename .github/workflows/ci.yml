@@ -182,12 +182,28 @@ jobs:
           --nfpm "$RUNNER_TEMP/tools/nfpm"
           --appimagetool "$RUNNER_TEMP/tools/appimagetool"
           --appimage-runtime "$RUNNER_TEMP/tools/runtime-x86_64"
-      - name: Upload Linux packages
+      # Each package is uploaded as its own unzipped artifact, named after
+      # the file, so it can be downloaded directly.
+      - name: Upload .deb package
         if: runner.os == 'Linux'
         uses: actions/upload-artifact@v7
         with:
-          name: linux-packages-${{ steps.version.outputs.version }}
-          path: dist/packages/*
+          path: dist/packages/*.deb
+          archive: false
+          if-no-files-found: error
+      - name: Upload .rpm package
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/packages/*.rpm
+          archive: false
+          if-no-files-found: error
+      - name: Upload AppImage
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/packages/*.AppImage
+          archive: false
           if-no-files-found: error
       - name: Rename dist directory
         shell: bash
@@ -212,6 +228,7 @@ jobs:
         include:
           # Ubuntu 24.04 has the oldest glibc (2.39) the packages support.
           - format: deb
+            artifact: prewarning_*.deb
             image: ubuntu:24.04
             install: >-
               apt-get update &&
@@ -219,11 +236,13 @@ jobs:
             install_dir: /opt/prewarning
             run: prewarning
           - format: rpm
+            artifact: prewarning-*.rpm
             image: fedora:44
             install: dnf install -y findutils xorg-x11-server-Xvfb xorg-x11-xauth ./packages/*.rpm
             install_dir: /opt/prewarning
             run: prewarning
           - format: AppImage
+            artifact: PreWarning-*.AppImage
             image: ubuntu:24.04
             install: >-
               apt-get update &&
@@ -243,7 +262,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          pattern: linux-packages-*
+          pattern: ${{ matrix.artifact }}
           path: packages
           merge-multiple: true
       - name: Install
@@ -266,7 +285,17 @@ jobs:
           path: release-artifacts
       - uses: actions/download-artifact@v8
         with:
-          pattern: linux-packages-*
+          pattern: prewarning_*.deb
+          path: linux-packages
+          merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: prewarning-*.rpm
+          path: linux-packages
+          merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: PreWarning-*.AppImage
           path: linux-packages
           merge-multiple: true
       - name: Create archives and GitHub Release
@@ -274,8 +303,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd release-artifacts
+          # Zip the portable builds only; the pattern above also matches the
+          # .rpm artifact, which is attached from linux-packages instead.
           for d in */; do
-            zip -r "${d%/}.zip" "$d"
+            case "$d" in
+              *-linux/ | *-macos/ | *-windows/) zip -r "${d%/}.zip" "$d" ;;
+            esac
           done
           gh release create "${{ github.ref_name }}" \
             --title "${{ github.ref_name }}" \
