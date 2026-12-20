@@ -67,20 +67,20 @@ def test_iscc_is_required_for_exe(capsys):
 
 
 def test_inno_script_matches_the_application():
-    script = package_windows.INNO_SCRIPT.read_text()
+    script = package_windows.INNO_SCRIPT.read_text(encoding="utf-8-sig")
     assert f'#define DataDirName "{app_dirs.WINDOWS_APP_DIR_NAME}"' in script
     assert f'#define AppExeName "{package_windows.EXECUTABLE_NAME}"' in script
 
 
 def test_inno_script_requires_every_define_the_build_passes(tmp_path):
-    script = package_windows.INNO_SCRIPT.read_text()
+    script = package_windows.INNO_SCRIPT.read_text(encoding="utf-8-sig")
     required = set(re.findall(r"^#ifndef (\w+)$", script, re.MULTILINE))
     defines = package_windows.inno_defines(tmp_path, "2.4.0-dev", tmp_path)
     assert set(defines) == required
 
 
 def _inno_define(name: str) -> str:
-    script = package_windows.INNO_SCRIPT.read_text()
+    script = package_windows.INNO_SCRIPT.read_text(encoding="utf-8-sig")
     match = re.search(rf'^#define {name} "([^"]*)"$', script, re.MULTILINE)
     assert match is not None, name
     return match.group(1)
@@ -105,3 +105,95 @@ def test_smoke_test_checks_the_installed_marker():
     smoke_test = (package_windows.PACKAGING_DIR / "smoke_test.ps1").read_text()
     marker = f"{package_windows.RESOURCES_DIR_NAME}\\{app_dirs.INSTALLED_MARKER_NAME}"
     assert f'$InstalledMarker = "{marker}"' in smoke_test
+
+
+installer_messages = package_windows.load_installer_messages()
+
+
+def test_installer_languages_match_the_application_languages():
+    import prewarning
+
+    assert set(installer_messages.INSTALLER_LANGUAGES) == set(
+        prewarning._get_supported_languages()
+    )
+
+
+@pytest.mark.parametrize("language_code", list(installer_messages.INSTALLER_LANGUAGES))
+def test_every_message_is_translated(language_code):
+    messages = package_windows.translate_messages(language_code)
+    assert set(messages) == set(installer_messages.MESSAGES)
+    assert all(
+        installer_messages.APP_NAME in messages[n]
+        for n in messages
+        if "{app_name}" in installer_messages.MESSAGES[n]
+    )
+
+
+def test_app_name_matches_the_inno_script():
+    assert _inno_define("AppName") == installer_messages.APP_NAME
+
+
+def test_languages_include(tmp_path):
+    include = tmp_path / "languages.iss"
+    package_windows.write_languages_include(include)
+    # Inno Setup only reads a file as UTF-8 when it has a BOM.
+    assert include.read_bytes().startswith(b"\xef\xbb\xbf")
+    text = include.read_text(encoding="utf-8-sig")
+    for code, language in installer_messages.INSTALLER_LANGUAGES.items():
+        assert (
+            f'Name: "{language.inno_name}"; MessagesFile: "{language.messages_file}"'
+            in text
+        )
+        assert f"{language.inno_name}.AppLanguageCode={code}\n" in text
+        for name in installer_messages.MESSAGES:
+            assert f"\n{language.inno_name}.{name}=" in text
+
+
+def _write_catalog(locales_dir, language_code, translations):
+    from babel.messages.catalog import Catalog
+    from babel.messages.mofile import write_mo
+
+    catalog = Catalog(locale=language_code)
+    for msgid, msgstr in translations.items():
+        catalog.add(msgid, msgstr)
+    target = locales_dir / language_code / "LC_MESSAGES"
+    target.mkdir(parents=True)
+    with (target / f"{package_windows.GETTEXT_DOMAIN}.mo").open("wb") as f:
+        write_mo(f, catalog)
+
+
+def test_untranslated_message_stops_the_build(tmp_path):
+    _write_catalog(tmp_path, "sv", {})
+    with pytest.raises(SystemExit, match="not translated"):
+        package_windows.translate_messages("sv", tmp_path)
+
+
+def test_inno_special_characters_stop_the_build(tmp_path):
+    translations = {
+        text: "100 % klart" for text in installer_messages.MESSAGES.values()
+    }
+    _write_catalog(tmp_path, "sv", translations)
+    with pytest.raises(SystemExit, match="contains %"):
+        package_windows.translate_messages("sv", tmp_path)
+
+
+def test_installer_writes_the_language_where_the_application_reads_it():
+    import prewarning
+    from utils.config import Config
+
+    assert _inno_define("LanguageSection") == Config.SECTION_COMMON
+    # configparser stores option names in lower case.
+    assert _inno_define("LanguageKey") == (
+        prewarning.PreWarning.CONFIG_OPTION_LANGUAGE.name.lower()
+    )
+
+
+def test_installer_copies_the_bundled_settings_file():
+    script = package_windows.INNO_SCRIPT.read_text(encoding="utf-8-sig")
+    settings_name = _inno_define("SettingsFileName")
+    assert settings_name == package_windows.BUNDLED_CONFIG_FILE.name
+    bundled = "\\".join(
+        ("{app}", package_windows.RESOURCES_DIR_NAME)
+        + package_windows.BUNDLED_CONFIG_FILE.parent.parts
+    )
+    assert f'#define BundledSettingsFile "{bundled}\\" + SettingsFileName' in script

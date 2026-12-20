@@ -100,6 +100,10 @@ rights. To install it for all users of the computer instead, choose
 Installing a newer version over an older one upgrades it and keeps your
 settings.
 
+The installer runs in English or Swedish, depending on the Windows display
+language. On the first installation it also sets PreWarning's language to
+the one used by the installer; you can change it later in the settings.
+
 The installer is not signed yet, so Windows may show "Windows protected your
 PC". Choose **More info**, then **Run anyway**.
 
