@@ -88,6 +88,12 @@ The `.deb`, `.rpm` and Arch packages add PreWarning to the application menu. An
 AppImage only appears there if you use a tool such as Gear Lever or
 AppImageLauncher. Removing a package keeps your settings and voices; see below.
 
+## Code signing
+
+The Windows downloads are not signed yet. See
+[docs/code-signing.md](docs/code-signing.md) for how signing through SignPath
+Foundation will be set up.
+
 ## Where PreWarning stores its files
 
 The zip download is portable: settings, logs, saved state and voices are kept
