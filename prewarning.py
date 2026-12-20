@@ -151,6 +151,11 @@ CONFIGURATION_FILE = CONFIGURATION_DIR / CONFIGURATION_FILE_NAME
 _ANNOUNCE_KEY_VOICE = "voice"
 _ANNOUNCE_KEY_SOUND = "sound"
 
+# Main window header layout
+_HEADER_SIDE_MARGIN = 2
+_HEADER_BORDER = 1
+_HEADER_MIN_FONT_SIZE = 8
+
 
 def _get_supported_languages() -> list[str]:
     """Discover supported languages from the locales directory, plus 'en' (source)."""
@@ -888,7 +893,7 @@ class PreWarning(
             self.header_panel,
             proportion=0,
             flag=wx.EXPAND | wx.LEFT | wx.RIGHT,
-            border=2,
+            border=_HEADER_SIDE_MARGIN,
         )
 
         # Create the pre-warning grid panel
@@ -1096,11 +1101,8 @@ class PreWarning(
         header_font = self.header_label.GetFont()
         header_font.SetPointSize(default_font_size)
         header_font = header_font.Bold()
-        self.header_label.SetFont(header_font)
-
-        self._resize_health_indicator()
-
-        self.time_label.SetFont(header_font)
+        self._set_header_font(header_font)
+        self._fit_header_to_width(usable_size.GetWidth())
 
         label_font = self.prewarning_grid.GetLabelFont()
         label_font_size = int(default_font_size / 5)
@@ -1117,14 +1119,58 @@ class PreWarning(
 
         wx.CallAfter(self._remove_non_visible_rows)
 
+    def _set_header_font(self, font: wx.Font) -> None:
+        self.header_label.SetFont(font)
+        self.time_label.SetFont(font)
+        self._resize_health_indicator()
+
     def _resize_health_indicator(self):
-        """Size the header status dot relative to the header text height."""
-        char_height = self.header_label.GetCharHeight()
-        diameter = max(8, int(char_height * 0.55))
+        """Size the header status dot to the capital letter height of the header."""
+        dc = wx.ClientDC(self.header_label)
+        dc.SetFont(self.header_label.GetFont())
+        metrics = dc.GetFontMetrics()
+        diameter = max(8, metrics.ascent - metrics.internalLeading)
         self.health_indicator.SetDiameter(diameter)
         item = self.header_panel_sizer.GetItem(self.health_indicator)
         if item is not None:
-            item.SetBorder(max(4, diameter // 3))
+            item.SetBorder(max(4, diameter // 4))
+
+    def _header_required_width(self) -> int:
+        """The width the header needs to show the title, dot and clock in full."""
+        dot_item = self.header_panel_sizer.GetItem(self.health_indicator)
+        dot_border = dot_item.GetBorder() if dot_item is not None else 0
+        clock_item = self.header_panel_sizer.GetItem(self.time_label)
+        clock_border = clock_item.GetBorder() if clock_item is not None else 0
+        # Measure the widest possible clock text, so the header does not
+        # overflow when the digits change.
+        clock_width = max(
+            self.time_label.GetTextExtent(f"{d}{d}:{d}{d}:{d}{d}").GetWidth()
+            for d in "0123456789"
+        )
+        return (
+            self.header_label.GetTextExtent(self.header_label.GetLabel()).GetWidth()
+            + self.health_indicator.GetDiameter()
+            + 2 * dot_border
+            + clock_width
+            + clock_border
+        )
+
+    def _fit_header_to_width(self, window_width: int) -> None:
+        """Shrink the header font until the header fits in the window width."""
+        # The header panel has a 2 px margin on each side and a simple border.
+        available = window_width - 2 * _HEADER_SIDE_MARGIN - 2 * _HEADER_BORDER
+        font = self.header_label.GetFont()
+        for _attempt in range(10):
+            required = self._header_required_width()
+            if required <= available or font.GetPointSize() <= _HEADER_MIN_FONT_SIZE:
+                break
+            new_size = int(font.GetPointSize() * available / required)
+            new_size = max(
+                _HEADER_MIN_FONT_SIZE, min(new_size, font.GetPointSize() - 1)
+            )
+            font = wx.Font(font)
+            font.SetPointSize(new_size)
+            self._set_header_font(font)
 
     def _update_column_sizes(self):
         self.prewarning_grid.Freeze()

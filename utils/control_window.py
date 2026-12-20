@@ -19,7 +19,7 @@ _MAX_RECENT_PREWARNINGS = 10
 # Section border
 _BORDER = 8
 _INNER_BORDER = 4
-_STATUS_DOT_DIAMETER = 48
+_STATUS_DOT_DIAMETER = 64
 
 
 class ControlWindow(wx.Frame):
