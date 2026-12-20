@@ -65,3 +65,15 @@ class TestPackagingMetadata:
 
     def test_macos_bundle_identifier_matches_app_id(self):
         assert f"bundle_identifier='{app_id.APP_ID}'" in SPEC_FILE.read_text()
+
+
+def test_glib_is_loaded_by_its_linux_name():
+    """find_library would make PyInstaller bundle GLib into the macOS app."""
+    glib = MagicMock()
+    with (
+        patch.object(app_id.sys, "platform", "linux"),
+        patch.object(app_id.ctypes, "CDLL", return_value=glib) as cdll,
+    ):
+        app_id.set_program_name()
+    cdll.assert_called_once_with("libglib-2.0.so.0")
+    assert "import ctypes.util" not in Path(app_id.__file__).read_text()
