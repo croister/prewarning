@@ -5,6 +5,7 @@ import pytest
 from utils import app_dirs
 from utils.app_dirs import (
     INSTALLED_MARKER_NAME,
+    MACOS_PLATFORM,
     WINDOWS_PLATFORM,
     XDG_CONFIG_HOME,
     AppDirs,
@@ -139,6 +140,47 @@ class TestResolveWindows:
         prepare_app_dirs(dirs)
         assert (dirs.configuration_dir / "prewarning.ini").is_file()
         assert (dirs.sounds_dir / "sv-SE-MattiasNeural" / "1.mp3").is_file()
+        assert dirs.log_dir.is_dir()
+
+
+class TestResolveMacos:
+    @pytest.fixture
+    def bundle_dir(self, tmp_path) -> Path:
+        """The resources directory inside an application bundle."""
+        resources = (
+            tmp_path / "Applications" / "PreWarning.app" / "Contents" / "Resources"
+        )
+        (resources / "config").mkdir(parents=True)
+        (resources / "config" / "prewarning.ini").write_text("[Common]\n")
+        (resources / "sounds").mkdir()
+        (resources / "sounds" / "ding.mp3").write_bytes(b"ding")
+        return resources
+
+    def test_bundle_uses_library(self, bundle_dir, home):
+        dirs = resolve_app_dirs(bundle_dir, {}, home, MACOS_PLATFORM)
+        support = home / "Library" / "Application Support" / "PreWarning"
+        assert dirs.installed is True
+        assert dirs.configuration_dir == support
+        assert dirs.sounds_dir == support / "sounds"
+        assert dirs.data_dir == support / "data"
+        assert dirs.log_dir == home / "Library" / "Logs" / "PreWarning"
+        assert dirs.default_file_dir == home
+
+    def test_bundle_needs_no_marker_and_ignores_xdg(self, bundle_dir, home, tmp_path):
+        environ = {XDG_CONFIG_HOME.variable: str(tmp_path / "cfg")}
+        dirs = resolve_app_dirs(bundle_dir, environ, home, MACOS_PLATFORM)
+        assert dirs.configuration_dir.is_relative_to(home / "Library")
+
+    def test_source_checkout_stays_portable(self, application_dir, home):
+        dirs = resolve_app_dirs(application_dir, {}, home, MACOS_PLATFORM)
+        assert dirs.installed is False
+        assert dirs.configuration_dir == application_dir / "config"
+
+    def test_first_start_copies_defaults(self, bundle_dir, home):
+        dirs = resolve_app_dirs(bundle_dir, {}, home, MACOS_PLATFORM)
+        prepare_app_dirs(dirs)
+        assert (dirs.configuration_dir / "prewarning.ini").is_file()
+        assert (dirs.sounds_dir / "ding.mp3").is_file()
         assert dirs.log_dir.is_dir()
 
 

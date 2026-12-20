@@ -1,6 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 
 import importlib.metadata
+import importlib.util
 import platform
 import os
 from PyInstaller.utils.hooks import copy_metadata
@@ -81,15 +82,31 @@ exe = EXE(
 )
 
 if IS_MACOS:
+    # The bundle name, version handling and minimum macOS version are shared
+    # with scripts/package_macos.py.
+    _spec = importlib.util.spec_from_file_location(
+        'package_macos', os.path.join(SPECPATH, 'scripts', 'package_macos.py')
+    )
+    package_macos = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(package_macos)
+    bundle_version = package_macos.numeric_version(importlib.metadata.version('prewarning'))
     app = BUNDLE(
         exe,
         a.binaries,
         a.datas,
         strip=False,
-        upx=True,
-        name='prewarning.app',
+        upx=False,  # UPX breaks the code signature on macOS
+        name=package_macos.BUNDLE_NAME,
         icon=icon,
         bundle_identifier='se.croister.PreWarning',
+        version=bundle_version,
+        info_plist={
+            'CFBundleName': package_macos.APP_NAME,
+            'CFBundleDisplayName': package_macos.APP_NAME,
+            'CFBundleVersion': bundle_version,
+            'LSMinimumSystemVersion': package_macos.MACOS_MINIMUM_VERSION,
+            'NSHighResolutionCapable': True,
+        },
     )
 else:
     coll = COLLECT(

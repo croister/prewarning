@@ -6,6 +6,11 @@ installer) runs from a location the user cannot write to, so it writes to the
 per-user XDG base directories on Linux and to %APPDATA% and %LOCALAPPDATA% on
 Windows instead. A package marks itself as installed with the file
 INSTALLED_MARKER_NAME in the application directory.
+
+On macOS, a copy inside an application bundle (PreWarning.app) always writes
+to ~/Library, whether it came from the disk image or the zip: macOS may run a
+downloaded bundle from a read-only location, and writing into a bundle breaks
+its code signature.
 """
 
 import os
@@ -25,8 +30,17 @@ APP_DIR_NAME = "prewarning"
 # The directory name used inside %APPDATA% and %LOCALAPPDATA% on Windows.
 WINDOWS_APP_DIR_NAME = "PreWarning"
 
-# sys.platform on Windows.
+# sys.platform on Windows and macOS.
 WINDOWS_PLATFORM = "win32"
+MACOS_PLATFORM = "darwin"
+
+# The directory name used inside ~/Library on macOS.
+MACOS_APP_DIR_NAME = "PreWarning"
+# The suffix of a macOS application bundle.
+MACOS_BUNDLE_SUFFIX = ".app"
+# The per-user macOS folders, relative to the home directory.
+MACOS_APPLICATION_SUPPORT = Path("Library", "Application Support")
+MACOS_LOGS = Path("Library", "Logs")
 
 
 class BaseDir(NamedTuple):
@@ -105,6 +119,8 @@ def resolve_app_dirs(
     """
     if platform is None:
         platform = sys.platform
+    if platform == MACOS_PLATFORM and _in_macos_bundle(application_dir):
+        return _macos_app_dirs(application_dir, home)
     if not (application_dir / INSTALLED_MARKER_NAME).is_file():
         return AppDirs(
             installed=False,
@@ -130,6 +146,24 @@ def resolve_app_dirs(
         data_dir=state_dir,
         log_dir=state_dir / LOG_DIR_NAME,
         sounds_dir=data_home / APP_DIR_NAME / SOUNDS_DIR_NAME,
+        default_file_dir=home,
+    )
+
+
+def _in_macos_bundle(application_dir: Path) -> bool:
+    return any(part.endswith(MACOS_BUNDLE_SUFFIX) for part in application_dir.parts)
+
+
+def _macos_app_dirs(application_dir: Path, home: Path) -> AppDirs:
+    """The directories of a macOS application bundle."""
+    support_dir = home / MACOS_APPLICATION_SUPPORT / MACOS_APP_DIR_NAME
+    return AppDirs(
+        installed=True,
+        application_dir=application_dir,
+        configuration_dir=support_dir,
+        data_dir=support_dir / DATA_DIR_NAME,
+        log_dir=home / MACOS_LOGS / MACOS_APP_DIR_NAME,
+        sounds_dir=support_dir / SOUNDS_DIR_NAME,
         default_file_dir=home,
     )
 
