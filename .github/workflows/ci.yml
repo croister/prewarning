@@ -216,6 +216,34 @@ jobs:
           path: dist/packages/*.pkg.tar.zst
           archive: false
           if-no-files-found: error
+      - name: Install Inno Setup
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          INNO_SETUP_VERSION: 6.7.4
+          INNO_SETUP_SHA256: a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c
+        run: |
+          $tag = "is-" + $env:INNO_SETUP_VERSION.Replace(".", "_")
+          $installer = "$env:RUNNER_TEMP\innosetup.exe"
+          Invoke-WebRequest -Uri "https://github.com/jrsoftware/issrc/releases/download/$tag/innosetup-$env:INNO_SETUP_VERSION.exe" -OutFile $installer
+          $hash = (Get-FileHash -Algorithm SHA256 $installer).Hash.ToLower()
+          if ($hash -ne $env:INNO_SETUP_SHA256) { throw "Inno Setup checksum mismatch: $hash" }
+          Start-Process -Wait -FilePath $installer -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/CURRENTUSER", "/NORESTART", "/DIR=$env:RUNNER_TEMP\inno"
+          if (-not (Test-Path "$env:RUNNER_TEMP\inno\ISCC.exe")) { throw "ISCC.exe was not installed" }
+      - name: Build Windows installer
+        if: runner.os == 'Windows'
+        shell: bash
+        run: >-
+          uv run python scripts/package_windows.py
+          --version "${{ steps.version.outputs.version }}"
+          --iscc "$RUNNER_TEMP/inno/ISCC.exe"
+      - name: Upload Windows installer
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/packages/*-setup.exe
+          archive: false
+          if-no-files-found: error
       - name: Rename dist directory
         shell: bash
         run: |
@@ -289,9 +317,31 @@ jobs:
       - name: Start PreWarning
         run: sh packaging/linux/smoke_test.sh "${{ matrix.install_dir }}" ${{ matrix.run }}
 
+  installer-test:
+    name: Test (Windows installer, ${{ matrix.scope }})
+    needs: [build]
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [current user, all users]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: PreWarning-*-setup.exe
+          path: installer
+          merge-multiple: true
+      - name: Install, start and uninstall PreWarning
+        shell: pwsh
+        run: >-
+          ./packaging/windows/smoke_test.ps1
+          -Installer (Get-ChildItem installer/*-setup.exe).FullName
+          -AllUsers:$${{ matrix.scope == 'all users' }}
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build, package-test]
+    needs: [build, package-test, installer-test]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -322,6 +372,11 @@ jobs:
           pattern: prewarning-*.pkg.tar.zst
           path: linux-packages
           merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: PreWarning-*-setup.exe
+          path: windows-installers
+          merge-multiple: true
       - name: Create archives and GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -337,7 +392,7 @@ jobs:
           gh release create "${{ github.ref_name }}" \
             --title "${{ github.ref_name }}" \
             --generate-notes \
-            *.zip ../linux-packages/*
+            *.zip ../linux-packages/* ../windows-installers/*
       - uses: actions/checkout@v7
         with:
           ref: master

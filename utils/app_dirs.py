@@ -1,23 +1,47 @@
 """Where the application reads its resources and writes its files.
 
 A portable copy (the zip, or a source checkout) keeps everything next to the
-application, as it always has. An installed copy (a Linux package) runs from a
-read-only location, so it writes to the per-user XDG base directories instead.
-A package marks itself as installed with the file INSTALLED_MARKER_NAME in the
-application directory.
+application, as it always has. An installed copy (a Linux package or a Windows
+installer) runs from a location the user cannot write to, so it writes to the
+per-user XDG base directories on Linux and to %APPDATA% and %LOCALAPPDATA% on
+Windows instead. A package marks itself as installed with the file
+INSTALLED_MARKER_NAME in the application directory.
 """
 
 import os
 import shutil
+import sys
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from typing import NamedTuple
 
 # A file in the application directory that marks an installed copy.
 INSTALLED_MARKER_NAME = "installed.flag"
 
 # The directory name used inside each XDG base directory.
 APP_DIR_NAME = "prewarning"
+
+# The directory name used inside %APPDATA% and %LOCALAPPDATA% on Windows.
+WINDOWS_APP_DIR_NAME = "PreWarning"
+
+# sys.platform on Windows.
+WINDOWS_PLATFORM = "win32"
+
+
+class BaseDir(NamedTuple):
+    """A per-user base directory: an environment variable that sets it, and
+    its default location relative to the home directory."""
+
+    variable: str
+    default: Path
+
+
+XDG_CONFIG_HOME = BaseDir("XDG_CONFIG_HOME", Path(".config"))
+XDG_DATA_HOME = BaseDir("XDG_DATA_HOME", Path(".local", "share"))
+XDG_STATE_HOME = BaseDir("XDG_STATE_HOME", Path(".local", "state"))
+WINDOWS_ROAMING_APPDATA = BaseDir("APPDATA", Path("AppData", "Roaming"))
+WINDOWS_LOCAL_APPDATA = BaseDir("LOCALAPPDATA", Path("AppData", "Local"))
 
 CONFIGURATION_DIR_NAME = "config"
 DATA_DIR_NAME = "data"
@@ -57,16 +81,19 @@ class AppDirs:
         return self.application_dir / SOUNDS_DIR_NAME
 
 
-def _xdg_base_dir(environ: Mapping[str, str], variable: str, default: Path) -> Path:
-    """Return an XDG base directory; relative values are invalid and ignored."""
-    value = environ.get(variable, "")
+def _base_dir(environ: Mapping[str, str], home: Path, base_dir: BaseDir) -> Path:
+    """Return a base directory from the environment; relative values are ignored."""
+    value = environ.get(base_dir.variable, "")
     if value and Path(value).is_absolute():
         return Path(value)
-    return default
+    return home / base_dir.default
 
 
 def resolve_app_dirs(
-    application_dir: Path, environ: Mapping[str, str], home: Path
+    application_dir: Path,
+    environ: Mapping[str, str],
+    home: Path,
+    platform: str | None = None,
 ) -> AppDirs:
     """Work out the directories for a copy of the application.
 
@@ -74,7 +101,10 @@ def resolve_app_dirs(
         application_dir: The directory containing the application resources.
         environ: The environment variables.
         home: The user's home directory.
+        platform: sys.platform of the system; defaults to the running one.
     """
+    if platform is None:
+        platform = sys.platform
     if not (application_dir / INSTALLED_MARKER_NAME).is_file():
         return AppDirs(
             installed=False,
@@ -86,9 +116,12 @@ def resolve_app_dirs(
             default_file_dir=application_dir,
         )
 
-    config_home = _xdg_base_dir(environ, "XDG_CONFIG_HOME", home / ".config")
-    data_home = _xdg_base_dir(environ, "XDG_DATA_HOME", home / ".local" / "share")
-    state_home = _xdg_base_dir(environ, "XDG_STATE_HOME", home / ".local" / "state")
+    if platform == WINDOWS_PLATFORM:
+        return _windows_app_dirs(application_dir, environ, home)
+
+    config_home = _base_dir(environ, home, XDG_CONFIG_HOME)
+    data_home = _base_dir(environ, home, XDG_DATA_HOME)
+    state_home = _base_dir(environ, home, XDG_STATE_HOME)
     state_dir = state_home / APP_DIR_NAME
     return AppDirs(
         installed=True,
@@ -97,6 +130,28 @@ def resolve_app_dirs(
         data_dir=state_dir,
         log_dir=state_dir / LOG_DIR_NAME,
         sounds_dir=data_home / APP_DIR_NAME / SOUNDS_DIR_NAME,
+        default_file_dir=home,
+    )
+
+
+def _windows_app_dirs(
+    application_dir: Path, environ: Mapping[str, str], home: Path
+) -> AppDirs:
+    """The directories of an installed copy on Windows.
+
+    Settings go to the roaming %APPDATA%. Voices (about 34 MB), state and logs
+    go to %LOCALAPPDATA%, so they do not roam with the user profile.
+    """
+    roaming = _base_dir(environ, home, WINDOWS_ROAMING_APPDATA)
+    local = _base_dir(environ, home, WINDOWS_LOCAL_APPDATA)
+    local_dir = local / WINDOWS_APP_DIR_NAME
+    return AppDirs(
+        installed=True,
+        application_dir=application_dir,
+        configuration_dir=roaming / WINDOWS_APP_DIR_NAME,
+        data_dir=local_dir / DATA_DIR_NAME,
+        log_dir=local_dir / LOG_DIR_NAME,
+        sounds_dir=local_dir / SOUNDS_DIR_NAME,
         default_file_dir=home,
     )
 
