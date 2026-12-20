@@ -145,3 +145,14 @@ def test_spec_uses_the_shared_settings():
         assert re.search(rf"package_macos\.{name}\b", spec), name
     assert "name='prewarning'" in spec  # the executable, see EXECUTABLE_NAME
     assert package_macos.EXECUTABLE_NAME == "prewarning"
+
+
+def test_zip_downloads_are_not_unpacked():
+    """download-artifact unpacks a zip file unless skip-decompress is set."""
+    for job_name, job in _workflow()["jobs"].items():
+        for step in job.get("steps", []):
+            if not str(step.get("uses", "")).startswith("actions/download-artifact"):
+                continue
+            pattern = step["with"].get("pattern", "")
+            if pattern.endswith(".zip"):
+                assert step["with"].get("skip-decompress") is True, (job_name, pattern)
