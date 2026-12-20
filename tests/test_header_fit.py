@@ -1,0 +1,89 @@
+import pytest
+import wx
+import wx.lib.stattext
+
+import prewarning
+from prewarning import PreWarning
+from utils.constants import COLOUR_OK
+from utils.status_dot import StatusDot
+
+
+@pytest.fixture
+def header(wx_app):
+    """A PreWarning with only the header widgets, laid out as in the app.
+
+    __init__ is skipped so no sources, threads or config are started.
+    """
+    pw = PreWarning.__new__(PreWarning)
+    # __del__ calls stop(), which needs state that __init__ never created here.
+    pw.stop = lambda: None  # type: ignore[method-assign]
+    frame = wx.Frame(None)
+    panel = wx.Panel(frame, style=wx.BORDER_SIMPLE)
+    sizer = wx.BoxSizer(wx.HORIZONTAL)
+    pw.header_panel = panel
+    pw.header_panel_sizer = sizer
+    pw.header_label = wx.StaticText(panel, label="Pre-Warning")
+    pw.health_indicator = StatusDot(panel, diameter=16, colour=COLOUR_OK)
+    pw.time_label = wx.lib.stattext.GenStaticText(panel, label="00:00:00")
+    sizer.Add(pw.header_label, 0, wx.ALIGN_CENTER_VERTICAL)
+    sizer.Add(pw.health_indicator, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT | wx.RIGHT)
+    sizer.AddStretchSpacer()
+    sizer.Add(pw.time_label, 0, wx.RIGHT, 5)
+    panel.SetSizer(sizer)
+    yield pw
+    frame.Destroy()
+
+
+def _available(window_width: int) -> int:
+    return (
+        window_width
+        - 2 * prewarning._HEADER_SIDE_MARGIN
+        - 2 * prewarning._HEADER_BORDER
+    )
+
+
+def _set_size(pw: PreWarning, point_size: int) -> None:
+    font = pw.header_label.GetFont()
+    font.SetPointSize(point_size)
+    pw._set_header_font(font.Bold())
+
+
+@pytest.mark.parametrize("width", [300, 400, 580, 800, 1200, 1920])
+@pytest.mark.parametrize("factor", [13, 16, 19, 24, 27, 30])
+def test_header_fits_window_width(header, width, factor):
+    _set_size(header, int(width / factor))
+    header._fit_header_to_width(width)
+    assert header._header_required_width() <= _available(width)
+
+
+def test_unfitted_header_can_overflow(header):
+    """Guards the test above: the plain font formula does overflow."""
+    width = 580
+    _set_size(header, int(width / 13))
+    assert header._header_required_width() > _available(width)
+
+
+def test_fit_keeps_font_when_it_already_fits(header):
+    _set_size(header, 20)
+    header._fit_header_to_width(1920)
+    assert header.header_label.GetFont().GetPointSize() == 20
+
+
+def test_fit_uses_same_font_for_title_and_clock(header):
+    _set_size(header, 60)
+    header._fit_header_to_width(400)
+    assert header.header_label.GetFont().GetPointSize() < 60
+    assert (
+        header.time_label.GetFont().GetPointSize()
+        == header.header_label.GetFont().GetPointSize()
+    )
+
+
+def test_dot_matches_capital_letter_height(header):
+    _set_size(header, 40)
+    dc = wx.ClientDC(header.header_label)
+    dc.SetFont(header.header_label.GetFont())
+    metrics = dc.GetFontMetrics()
+    assert header.health_indicator.GetDiameter() == (
+        metrics.ascent - metrics.internalLeading
+    )
