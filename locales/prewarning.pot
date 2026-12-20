@@ -8,28 +8,28 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-08-31 19:16+0200\n"
+"POT-Creation-Date: 2026-12-20 09:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
-#: prewarning.py:250 utils/voice_manager_dialog.py:87
+#: prewarning.py:306 utils/voice_manager_dialog.py:90
 msgid "Language"
 msgstr ""
 
-#: prewarning.py:252
+#: prewarning.py:308
 msgid "The language used for the application UI."
 msgstr ""
 
-#: prewarning.py:262
+#: prewarning.py:318
 msgid "Interactive Mode"
 msgstr ""
 
-#: prewarning.py:265
+#: prewarning.py:321
 msgid ""
 "Enables or disables the interactive mode. If this is enabled the default "
 "method of configuration is via the GUI and if errors are detected in the "
@@ -39,476 +39,485 @@ msgid ""
 "written to the log and the program exits."
 msgstr ""
 
-#: prewarning.py:277
+#: prewarning.py:333
 msgid "Announce IP on Startup"
 msgstr ""
 
-#: prewarning.py:280
+#: prewarning.py:336
 msgid "Enables or disables the readout of the current IP address at startup."
 msgstr ""
 
-#: prewarning.py:287
+#: prewarning.py:343
 msgid "Enable Intro Sound"
 msgstr ""
 
-#: prewarning.py:290
+#: prewarning.py:346
 msgid ""
 "Enable or disable the intro sound played before the first team number is "
 "read after a timeout."
 msgstr ""
 
-#: prewarning.py:297
+#: prewarning.py:353
 msgid "Intro Sound Timeout"
 msgstr ""
 
-#: prewarning.py:300
+#: prewarning.py:356
 msgid ""
 "The timeout in seconds after the last announcement before the intro sound"
 " is played again before the next announcement."
 msgstr ""
 
-#: prewarning.py:310
+#: prewarning.py:366
 msgid "Intro Sound"
 msgstr ""
 
-#: prewarning.py:313
+#: prewarning.py:369
 msgid "The path to the sound file to use as the intro sound before announcements."
 msgstr ""
 
-#: prewarning.py:327
+#: prewarning.py:383
 msgid "Test Sound"
 msgstr ""
 
-#: prewarning.py:329
+#: prewarning.py:385
 msgid "The path to the sound file to use as the test sound."
 msgstr ""
 
-#: prewarning.py:336
+#: prewarning.py:392
 msgid "Add Pre-Warnings to Bottom"
 msgstr ""
 
-#: prewarning.py:339
+#: prewarning.py:395
 msgid ""
 "Set to True if new Pre-Warnings should be added to the bottom of the "
 "screen."
 msgstr ""
 
-#: prewarning.py:346
+#: prewarning.py:402
 msgid "Announce Last Leg"
 msgstr ""
 
-#: prewarning.py:349
+#: prewarning.py:405
 msgid ""
 "If disabled, pre-warnings for the last leg are suppressed (not displayed "
 "or announced)."
 msgstr ""
 
-#: prewarning.py:357
+#: prewarning.py:413
 msgid "Prevent Screen Sleep"
 msgstr ""
 
-#: prewarning.py:360
+#: prewarning.py:416
 msgid ""
 "Prevents the display from turning off and the screensaver from activating"
 " while the application is running."
 msgstr ""
 
-#: prewarning.py:368 prewarning.py:543
+#: prewarning.py:424 prewarning.py:599
 msgid "Control Window"
 msgstr ""
 
-#: prewarning.py:371
+#: prewarning.py:427
 msgid ""
 "Open a control window on the secondary landscape display for monitoring "
 "and configuration."
 msgstr ""
 
-#: prewarning.py:379
+#: prewarning.py:435
 msgid "Deduplicate by Card + Control"
 msgstr ""
 
-#: prewarning.py:382
+#: prewarning.py:438
 msgid ""
 "Skip re-announcement when the same SI card punches the same control code "
 "again."
 msgstr ""
 
-#: prewarning.py:389
+#: prewarning.py:445
 msgid "Deduplicate by Bib + Leg"
 msgstr ""
 
-#: prewarning.py:392
+#: prewarning.py:448
 msgid ""
 "Skip re-announcement when the same team bib number appears on the same "
 "relay leg again."
 msgstr ""
 
-#: prewarning.py:399
+#: prewarning.py:455
 msgid "Dedup Timeout (seconds)"
 msgstr ""
 
-#: prewarning.py:401
+#: prewarning.py:457
 msgid "How long a dedup key remains active. 0 = forever (session)."
 msgstr ""
 
-#: prewarning.py:408
+#: prewarning.py:464
 msgid "Common"
 msgstr ""
 
-#: prewarning.py:427
+#: prewarning.py:483
 msgid "Deduplication"
 msgstr ""
 
-#: prewarning.py:438
+#: prewarning.py:494
 msgid "Data Sources"
 msgstr ""
 
-#: prewarning.py:529 prewarning.py:1226 utils/config_dialog.py:1192
-#: utils/control_window.py:177
+#: prewarning.py:585 prewarning.py:1339 utils/config_dialog.py:1263
+#: utils/control_window.py:176
 msgid "Settings"
 msgstr ""
 
-#: prewarning.py:532
+#: prewarning.py:588
 msgid "Opens the Settings Dialog"
 msgstr ""
 
-#: prewarning.py:536 utils/control_window.py:178
-#: utils/voice_manager_dialog.py:346 utils/voice_manager_dialog.py:746
+#: prewarning.py:592 utils/control_window.py:177
+#: utils/voice_manager_dialog.py:347 utils/voice_manager_dialog.py:747
 msgid "Voice Manager"
 msgstr ""
 
-#: prewarning.py:539
+#: prewarning.py:595
 msgid "Opens the Voice Manager dialog"
 msgstr ""
 
-#: prewarning.py:546
+#: prewarning.py:602
 msgid "Shows or hides the control window"
 msgstr ""
 
-#: prewarning.py:550 utils/help_dialog.py:20
+#: prewarning.py:606 utils/help_dialog.py:20
 msgid "Help"
 msgstr ""
 
-#: prewarning.py:553
+#: prewarning.py:609
 msgid "Opens the Help Dialog"
 msgstr ""
 
-#: prewarning.py:560 utils/about_dialog.py:15
+#: prewarning.py:616 utils/about_dialog.py:16
 msgid "About"
 msgstr ""
 
-#: prewarning.py:563
+#: prewarning.py:619
 msgid "Opens the About Dialog"
 msgstr ""
 
-#: prewarning.py:567 prewarning.py:1760 prewarning.py:1769
-#: utils/control_window.py:182
+#: prewarning.py:623 prewarning.py:1877 prewarning.py:1886
+#: utils/control_window.py:181
 msgid "Full Screen"
 msgstr ""
 
-#: prewarning.py:570
+#: prewarning.py:626
 msgid "Switches full screen on and off"
 msgstr ""
 
-#: prewarning.py:574 utils/control_window.py:180
+#: prewarning.py:630 utils/control_window.py:179
 msgid "Fake Punch"
 msgstr ""
 
-#: prewarning.py:577
+#: prewarning.py:633
 msgid "Simulates a pre-warning"
 msgstr ""
 
-#: prewarning.py:584
+#: prewarning.py:640
 msgid "Refresh Display"
 msgstr ""
 
-#: prewarning.py:587
+#: prewarning.py:643
 msgid "Refreshes the display"
 msgstr ""
 
-#: prewarning.py:594 utils/control_window.py:179
+#: prewarning.py:650 utils/control_window.py:178
 msgid "Clear Display"
 msgstr ""
 
-#: prewarning.py:597
+#: prewarning.py:653
 msgid "Clears the display from pre-warning entries"
 msgstr ""
 
-#: prewarning.py:601 utils/control_window.py:181
+#: prewarning.py:657 utils/control_window.py:180
 msgid "Play Testing Sound"
 msgstr ""
 
-#: prewarning.py:604
+#: prewarning.py:660
 msgid "Plays a test sound"
 msgstr ""
 
-#: prewarning.py:608
+#: prewarning.py:664
 msgid "Announce IP Address"
 msgstr ""
 
-#: prewarning.py:611
+#: prewarning.py:667
 msgid "Reads the IP (v4) address aloud section for section"
 msgstr ""
 
-#: prewarning.py:623
+#: prewarning.py:679
 msgid "Increase Font Size"
 msgstr ""
 
-#: prewarning.py:626
+#: prewarning.py:682
 msgid "Increases the font size"
 msgstr ""
 
-#: prewarning.py:633
+#: prewarning.py:689
 msgid "Decrease Font Size"
 msgstr ""
 
-#: prewarning.py:636
+#: prewarning.py:692
 msgid "Decreases the font size"
 msgstr ""
 
-#: prewarning.py:643
+#: prewarning.py:699
 msgid "Restore Font Size"
 msgstr ""
 
-#: prewarning.py:646
+#: prewarning.py:702
 msgid "Restores the font size to default"
 msgstr ""
 
-#: prewarning.py:653 utils/control_window.py:183
+#: prewarning.py:709 utils/control_window.py:182
 msgid "Exit"
 msgstr ""
 
-#: prewarning.py:656
+#: prewarning.py:712
 msgid "Exits the application"
 msgstr ""
 
-#: prewarning.py:842 prewarning.py:1175
+#: prewarning.py:899 prewarning.py:1288
 msgid "Pre-Warning"
 msgstr ""
 
-#: prewarning.py:853 prewarning.py:1515 prewarning.py:1923
+#: prewarning.py:912 prewarning.py:1628 prewarning.py:2042
 msgid "All systems OK"
 msgstr ""
 
-#: prewarning.py:891 prewarning.py:1177 utils/control_window.py:150
-#: utils/control_window.py:389
+#: prewarning.py:951 prewarning.py:1290 utils/control_window.py:149
+#: utils/control_window.py:394
 msgid "Time"
 msgstr ""
 
-#: prewarning.py:892 prewarning.py:1178 utils/control_window.py:151
-#: utils/control_window.py:392 utils/control_window.py:401
+#: prewarning.py:952 prewarning.py:1291 utils/control_window.py:150
+#: utils/control_window.py:397 utils/control_window.py:406
 msgid "Team"
 msgstr ""
 
-#: prewarning.py:893 prewarning.py:1179 utils/control_window.py:152
-#: utils/control_window.py:395 utils/control_window.py:404
+#: prewarning.py:953 prewarning.py:1292 utils/control_window.py:151
+#: utils/control_window.py:400 utils/control_window.py:409
 msgid "Leg"
 msgstr ""
 
-#: prewarning.py:1284
+#: prewarning.py:1397
 msgid "No punch source configured."
 msgstr ""
 
-#: prewarning.py:1292
+#: prewarning.py:1405
 msgid "Punch source is not running."
 msgstr ""
 
-#: prewarning.py:1302
+#: prewarning.py:1415
 #, python-brace-format
 msgid "Punch source error: {message}"
 msgstr ""
 
-#: prewarning.py:1316
+#: prewarning.py:1429
 msgid "No start list source configured."
 msgstr ""
 
-#: prewarning.py:1324
+#: prewarning.py:1437
 msgid "Start list source is not running."
 msgstr ""
 
-#: prewarning.py:1335
+#: prewarning.py:1448
 #, python-brace-format
 msgid "Start list source error: {message}"
 msgstr ""
 
-#: prewarning.py:1349
+#: prewarning.py:1462
 msgid "Start list has no team data. The competition is probably not a relay."
 msgstr ""
 
-#: prewarning.py:1364
+#: prewarning.py:1477
 msgid "Start list has no runners with SI cards registered."
 msgstr ""
 
-#: prewarning.py:1376
+#: prewarning.py:1489
 msgid "Start list has no data. The competition may be empty or not loaded."
 msgstr ""
 
-#: prewarning.py:1403
+#: prewarning.py:1516
 msgid "No voices installed."
 msgstr ""
 
-#: prewarning.py:1416
+#: prewarning.py:1529
 #, python-brace-format
 msgid "Incomplete voices: {names}"
 msgstr ""
 
-#: prewarning.py:1442
+#: prewarning.py:1555
 #, python-brace-format
 msgid "Bib number range ({min} - {max}) not fully covered by voice number ranges."
 msgstr ""
 
-#: prewarning.py:1461 prewarning.py:1471 prewarning.py:1631 prewarning.py:1685
+#: prewarning.py:1574 prewarning.py:1584 prewarning.py:1744 prewarning.py:1800
 msgid "Running"
 msgstr ""
 
-#: prewarning.py:1463 prewarning.py:1473 prewarning.py:1633 prewarning.py:1687
+#: prewarning.py:1576 prewarning.py:1586 prewarning.py:1746 prewarning.py:1802
 msgid "Stopped"
 msgstr ""
 
-#: prewarning.py:1465 prewarning.py:1646
+#: prewarning.py:1578 prewarning.py:1759
 msgid "Punch source"
 msgstr ""
 
-#: prewarning.py:1475 prewarning.py:1700
+#: prewarning.py:1588 prewarning.py:1815
 msgid "Start list source"
 msgstr ""
 
-#: prewarning.py:1481 prewarning.py:1483 prewarning.py:1851 prewarning.py:1859
-#: prewarning.py:1885
+#: prewarning.py:1594 prewarning.py:1596 prewarning.py:1970 prewarning.py:1978
+#: prewarning.py:2004
 msgid "Bib range"
 msgstr ""
 
-#: prewarning.py:1486 prewarning.py:1488 prewarning.py:1867 prewarning.py:1892
+#: prewarning.py:1599 prewarning.py:1601 prewarning.py:1986 prewarning.py:2011
 msgid "Teams"
 msgstr ""
 
-#: prewarning.py:1491 prewarning.py:1493 prewarning.py:1875 prewarning.py:1899
+#: prewarning.py:1604 prewarning.py:1606 prewarning.py:1994 prewarning.py:2018
 msgid "Runners (SI card)"
 msgstr ""
 
-#: prewarning.py:1499 prewarning.py:1912
+#: prewarning.py:1612 prewarning.py:2031
 msgid "Installed voices"
 msgstr ""
 
-#: prewarning.py:1502 prewarning.py:1810
+#: prewarning.py:1615 prewarning.py:1929
 msgid "Punches received"
 msgstr ""
 
-#: prewarning.py:1503 prewarning.py:1817
+#: prewarning.py:1616 prewarning.py:1936
 msgid "Punches matched"
 msgstr ""
 
-#: prewarning.py:1504 prewarning.py:1824
+#: prewarning.py:1617 prewarning.py:1943
 msgid "Announcements"
 msgstr ""
 
-#: prewarning.py:1508 prewarning.py:1510 prewarning.py:1732 prewarning.py:1741
+#: prewarning.py:1621 prewarning.py:1623 prewarning.py:1849 prewarning.py:1858
 msgid "Screen sleep"
 msgstr ""
 
-#: prewarning.py:1508 prewarning.py:1733
+#: prewarning.py:1621 prewarning.py:1850
 msgid "Prevented"
 msgstr ""
 
-#: prewarning.py:1510 prewarning.py:1742
+#: prewarning.py:1623 prewarning.py:1859
 msgid "Normal"
 msgstr ""
 
-#: prewarning.py:1649
+#: prewarning.py:1762
 msgid "The configured punch source and its current status."
 msgstr ""
 
-#: prewarning.py:1671
+#: prewarning.py:1786
 msgid "Control codes"
 msgstr ""
 
-#: prewarning.py:1674
+#: prewarning.py:1789
 msgid "The control codes used to select punches for pre-warning."
 msgstr ""
 
-#: prewarning.py:1703
+#: prewarning.py:1818
 msgid "The configured start list source and its current status."
 msgstr ""
 
-#: prewarning.py:1722
+#: prewarning.py:1839
 msgid "IP address"
 msgstr ""
 
-#: prewarning.py:1725
+#: prewarning.py:1842
 msgid "The local network IP address of this computer."
 msgstr ""
 
-#: prewarning.py:1735 prewarning.py:1744
+#: prewarning.py:1852 prewarning.py:1861
 msgid "Whether the display is prevented from turning off."
 msgstr ""
 
-#: prewarning.py:1755
+#: prewarning.py:1872
 #, python-brace-format
 msgid "Whether the main window is in full screen mode. Toggle with {hotkey}."
 msgstr ""
 
-#: prewarning.py:1761
+#: prewarning.py:1878
 msgid "Yes"
 msgstr ""
 
-#: prewarning.py:1770
+#: prewarning.py:1887
 msgid "No"
 msgstr ""
 
-#: prewarning.py:1788 prewarning.py:1797
+#: prewarning.py:1907 prewarning.py:1916
 msgid "Voice check"
 msgstr ""
 
-#: prewarning.py:1791 prewarning.py:1800
+#: prewarning.py:1910 prewarning.py:1919
 msgid "Checks that voices are installed and complete."
 msgstr ""
 
-#: prewarning.py:1798 utils/config_dialog.py:1134 utils/config_dialog.py:1193
+#: prewarning.py:1917 utils/config_dialog.py:1179 utils/config_dialog.py:1264
 msgid "OK"
 msgstr ""
 
-#: prewarning.py:1812
+#: prewarning.py:1931
 msgid "Total number of punches received from the punch source."
 msgstr ""
 
-#: prewarning.py:1819
+#: prewarning.py:1938
 msgid "Punches successfully matched to a team in the start list."
 msgstr ""
 
-#: prewarning.py:1826
+#: prewarning.py:1945
 msgid "Number of pre-warnings announced (displayed and read aloud)."
 msgstr ""
 
-#: prewarning.py:1831
+#: prewarning.py:1950
 msgid "Dedup skipped"
 msgstr ""
 
-#: prewarning.py:1833
+#: prewarning.py:1952
 msgid "Punches skipped by deduplication rules."
 msgstr ""
 
-#: prewarning.py:1838
+#: prewarning.py:1957
 msgid "Last punch received"
 msgstr ""
 
-#: prewarning.py:1842
+#: prewarning.py:1961
 msgid "Time when the last punch was received by the system."
 msgstr ""
 
-#: prewarning.py:1853 prewarning.py:1861 prewarning.py:1887
+#: prewarning.py:1972 prewarning.py:1980 prewarning.py:2006
 msgid "The range of team bib numbers in the start list."
 msgstr ""
 
-#: prewarning.py:1869 prewarning.py:1894
+#: prewarning.py:1988 prewarning.py:2013
 msgid "Number of teams in the start list."
 msgstr ""
 
-#: prewarning.py:1878 prewarning.py:1902
+#: prewarning.py:1997 prewarning.py:2021
 msgid "Number of runners with an SI card registered in the start list."
 msgstr ""
 
-#: prewarning.py:1914
+#: prewarning.py:2033
 msgid "Number of TTS voices installed for announcements."
+msgstr ""
+
+#: packaging/windows/installer_messages.py:43
+#, python-brace-format
+msgid "Do you also want to delete your {app_name} settings, voices and logs?"
+msgstr ""
+
+#: packaging/windows/installer_messages.py:45
+msgid "Choose No to keep them for a later installation."
 msgstr ""
 
 #: punchsources/__init__.py:101
@@ -705,11 +714,11 @@ msgstr ""
 msgid "Determines the source of the Start List to look up team information from."
 msgstr ""
 
-#: startlistsources/start_list_source_file.py:240
+#: startlistsources/start_list_source_file.py:241
 msgid "File Start List Source"
 msgstr ""
 
-#: startlistsources/start_list_source_file.py:243
+#: startlistsources/start_list_source_file.py:244
 msgid ""
 "Reads a start list file following the <a "
 "href=\"https://orienteering.sport/iof/it/data-standard-3-0/\">IOF 3.0 "
@@ -720,19 +729,19 @@ msgid ""
 "been tested.The file will be monitored and re-read if it changes."
 msgstr ""
 
-#: startlistsources/start_list_source_file.py:253
+#: startlistsources/start_list_source_file.py:254
 msgid "Start List File"
 msgstr ""
 
-#: startlistsources/start_list_source_file.py:256
+#: startlistsources/start_list_source_file.py:257
 msgid "The path on the file system where the start list file is located."
 msgstr ""
 
-#: startlistsources/start_list_source_file.py:264
+#: startlistsources/start_list_source_file.py:265
 msgid "Start List Update Sound"
 msgstr ""
 
-#: startlistsources/start_list_source_file.py:267
+#: startlistsources/start_list_source_file.py:268
 msgid "The path to the sound file to use when the start list is updated."
 msgstr ""
 
@@ -763,107 +772,107 @@ msgid ""
 "already contains the bib number and leg no operation will be performed."
 msgstr ""
 
-#: utils/about_dialog.py:43
+#: utils/about_dialog.py:53
 msgid "Author:"
 msgstr ""
 
-#: utils/about_dialog.py:49
+#: utils/about_dialog.py:59
 msgid ""
 "PreWarning is intended to be used to perform pre-warning for an "
 "Orienteering Relay event."
 msgstr ""
 
-#: utils/about_dialog.py:54
+#: utils/about_dialog.py:64
 msgid "System"
 msgstr ""
 
-#: utils/about_dialog.py:59
+#: utils/about_dialog.py:69
 msgid "Dependencies"
 msgstr ""
 
-#: utils/config_dialog.py:50
+#: utils/config_dialog.py:51
 msgid "Verification failed."
 msgstr ""
 
-#: utils/config_dialog.py:51
+#: utils/config_dialog.py:52
 msgid "Success"
 msgstr ""
 
-#: utils/config_dialog.py:52
+#: utils/config_dialog.py:53
 #, python-brace-format
 msgid "Success: {}"
 msgstr ""
 
-#: utils/config_dialog.py:53
+#: utils/config_dialog.py:54
 msgid "Valid Values"
 msgstr ""
 
-#: utils/config_dialog.py:54
+#: utils/config_dialog.py:55
 msgid "Select a Value:"
 msgstr ""
 
-#: utils/config_dialog.py:55
+#: utils/config_dialog.py:56
 msgid "Values"
 msgstr ""
 
-#: utils/config_dialog.py:56
+#: utils/config_dialog.py:57
 msgid "Select value(s)"
 msgstr ""
 
-#: utils/config_dialog.py:58
+#: utils/config_dialog.py:59
 msgid "No options available."
 msgstr ""
 
-#: utils/config_dialog.py:59
+#: utils/config_dialog.py:60
 #, python-brace-format
 msgid "Depends on: {}"
 msgstr ""
 
-#: utils/config_dialog.py:60
+#: utils/config_dialog.py:61
 msgid "Type to filter..."
 msgstr ""
 
-#: utils/config_dialog.py:104
+#: utils/config_dialog.py:109
 msgid "Reset to the default value."
 msgstr ""
 
-#: utils/config_dialog.py:105
+#: utils/config_dialog.py:110
 msgid "Test the value(s)."
 msgstr ""
 
-#: utils/config_dialog.py:106
+#: utils/config_dialog.py:111
 msgid "Select a value."
 msgstr ""
 
-#: utils/config_dialog.py:108
+#: utils/config_dialog.py:113
 msgid "Working..."
 msgstr ""
 
-#: utils/config_dialog.py:1138 utils/config_dialog.py:1194
+#: utils/config_dialog.py:1183 utils/config_dialog.py:1265
 msgid "Save"
 msgstr ""
 
-#: utils/config_dialog.py:1142 utils/config_dialog.py:1195
+#: utils/config_dialog.py:1187 utils/config_dialog.py:1266
 msgid "Cancel"
 msgstr ""
 
-#: utils/control_window.py:35 utils/control_window.py:379
+#: utils/control_window.py:37 utils/control_window.py:384
 msgid "Control"
 msgstr ""
 
-#: utils/control_window.py:91 utils/control_window.py:382
+#: utils/control_window.py:93 utils/control_window.py:387
 msgid "Health Status"
 msgstr ""
 
-#: utils/control_window.py:130 utils/control_window.py:383
+#: utils/control_window.py:129 utils/control_window.py:388
 msgid "Statistics"
 msgstr ""
 
-#: utils/control_window.py:144 utils/control_window.py:384
+#: utils/control_window.py:143 utils/control_window.py:389
 msgid "Recent Pre-Warnings"
 msgstr ""
 
-#: utils/control_window.py:167 utils/control_window.py:385
+#: utils/control_window.py:166 utils/control_window.py:390
 msgid "Actions"
 msgstr ""
 
@@ -1049,348 +1058,348 @@ msgstr ""
 msgid "OLA MySQL Database"
 msgstr ""
 
-#: utils/sound.py:199
+#: utils/sound.py:194
 msgid "Enable Sound"
 msgstr ""
 
-#: utils/sound.py:201
+#: utils/sound.py:196
 msgid "Enables or disables the playback of sounds."
 msgstr ""
 
-#: utils/sound.py:207
+#: utils/sound.py:202
 msgid "Sound"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:86
+#: utils/voice_manager_dialog.py:89
 msgid "Short Name"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:88
+#: utils/voice_manager_dialog.py:91
 msgid "Gender"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:89
+#: utils/voice_manager_dialog.py:92
 msgid "Status"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:90
+#: utils/voice_manager_dialog.py:93
 msgid "Default"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:91
+#: utils/voice_manager_dialog.py:94
 msgid "Fallback"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:122
+#: utils/voice_manager_dialog.py:125
 msgid "Select Default Country"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:123
+#: utils/voice_manager_dialog.py:126
 msgid "Select a country:"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:124
+#: utils/voice_manager_dialog.py:127
 msgid "Select a country code."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:125
+#: utils/voice_manager_dialog.py:128
 msgid "The selected country code is not a valid IOC code."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:126
+#: utils/voice_manager_dialog.py:129
 msgid "The default voice is not installed."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:127
+#: utils/voice_manager_dialog.py:130
 msgid "The fallback voice is not installed."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:128
+#: utils/voice_manager_dialog.py:131
 msgid "The extra ranges format is invalid."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:130
+#: utils/voice_manager_dialog.py:133
 msgid ""
 "Invalid extra ranges format. Expected comma-separated ranges like "
 "'1000-1999, 2000-2999'."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:133
+#: utils/voice_manager_dialog.py:136
 #, python-brace-format
 msgid "Extra ranges must not overlap with the default range ({start}-{end})."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:135
+#: utils/voice_manager_dialog.py:138
 msgid "Start of a range must not be greater than its end."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:241
+#: utils/voice_manager_dialog.py:242
 msgid "Play sample"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:243
+#: utils/voice_manager_dialog.py:244
 msgid "Refresh from edge-tts"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:245 utils/voice_manager_dialog.py:250
+#: utils/voice_manager_dialog.py:246 utils/voice_manager_dialog.py:251
 msgid "All"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:251
+#: utils/voice_manager_dialog.py:252
 msgid "Male"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:252
+#: utils/voice_manager_dialog.py:253
 msgid "Female"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:255
+#: utils/voice_manager_dialog.py:256
 msgid "Current default voice"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:256
+#: utils/voice_manager_dialog.py:257
 msgid "Set as Default"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:257
+#: utils/voice_manager_dialog.py:258
 msgid "Current fallback voice"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:258
+#: utils/voice_manager_dialog.py:259
 msgid "Set as Fallback"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:307
+#: utils/voice_manager_dialog.py:308
 msgid "Default Country"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:309
+#: utils/voice_manager_dialog.py:310
 msgid "IOC 3-letter code for the home nation."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:316
+#: utils/voice_manager_dialog.py:317
 msgid "Default Voice"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:318
+#: utils/voice_manager_dialog.py:319
 msgid "ShortName of the voice for home-country runners."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:325
+#: utils/voice_manager_dialog.py:326
 msgid "Fallback Voice"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:327
+#: utils/voice_manager_dialog.py:328
 msgid "ShortName of the voice for foreign runners."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:334
+#: utils/voice_manager_dialog.py:335
 msgid "Extra Ranges"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:337
+#: utils/voice_manager_dialog.py:338
 #, python-brace-format
 msgid "Comma-separated list of extra number ranges (e.g. {default_extra_range})."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:457
+#: utils/voice_manager_dialog.py:458
 msgid "Voice directory not found"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:461
+#: utils/voice_manager_dialog.py:462
 msgid "Could not read voice directory"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:477
+#: utils/voice_manager_dialog.py:478
 #, python-brace-format
 msgid "Complete: {present} files present"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:480
+#: utils/voice_manager_dialog.py:481
 #, python-brace-format
 msgid "Incomplete: {present}/{expected} files present, missing {missing_files}"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:487
+#: utils/voice_manager_dialog.py:488
 #, python-brace-format
 msgid ""
 "Incomplete: {present}/{expected} files present, missing {missing_count} "
 "files (e.g. {examples}...)"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:525
+#: utils/voice_manager_dialog.py:526
 msgid "Unknown"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:829
+#: utils/voice_manager_dialog.py:830
 msgid "Number Ranges to Generate"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:840 utils/voice_manager_dialog.py:949
+#: utils/voice_manager_dialog.py:841 utils/voice_manager_dialog.py:950
 msgid "Add Range"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:862
+#: utils/voice_manager_dialog.py:863
 msgid "(always generated)"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:896 utils/voice_manager_dialog.py:1361
+#: utils/voice_manager_dialog.py:897 utils/voice_manager_dialog.py:1362
 msgid "Remove"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:936
+#: utils/voice_manager_dialog.py:937
 #, python-brace-format
 msgid "Start list bibs: {min} - {max}"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:987 utils/voice_manager_dialog.py:1000
+#: utils/voice_manager_dialog.py:988 utils/voice_manager_dialog.py:1001
 msgid "Covered by:"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:993
+#: utils/voice_manager_dialog.py:994
 msgid "Not covered:"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1005
+#: utils/voice_manager_dialog.py:1006
 msgid "Covered"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1010
+#: utils/voice_manager_dialog.py:1011
 msgid "Not fully covered"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1129
+#: utils/voice_manager_dialog.py:1130
 msgid "start"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1131
+#: utils/voice_manager_dialog.py:1132
 msgid "must be >= 0 and less than or equal to end"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1154 utils/voice_manager_dialog.py:1159
+#: utils/voice_manager_dialog.py:1155 utils/voice_manager_dialog.py:1160
 msgid "extra range"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1162 utils/voice_manager_dialog.py:1165
+#: utils/voice_manager_dialog.py:1163 utils/voice_manager_dialog.py:1166
 msgid "overlaps with"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1223
+#: utils/voice_manager_dialog.py:1224
 msgid "Language:"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1237
+#: utils/voice_manager_dialog.py:1238
 msgid "Gender:"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1273
+#: utils/voice_manager_dialog.py:1274
 msgid "Discovered Voices"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1301
+#: utils/voice_manager_dialog.py:1302
 msgid "No voices match the current filters."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1312
+#: utils/voice_manager_dialog.py:1313
 msgid "Install Selected"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1321
+#: utils/voice_manager_dialog.py:1322
 msgid "Installed Voices"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1357
+#: utils/voice_manager_dialog.py:1358
 msgid "Repair"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1409
+#: utils/voice_manager_dialog.py:1410
 msgid "Close"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1417 utils/voice_manager_dialog.py:1464
+#: utils/voice_manager_dialog.py:1418 utils/voice_manager_dialog.py:1465
 msgid "Loading voices from edge-tts..."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1457
+#: utils/voice_manager_dialog.py:1458
 msgid "Could not fetch voices from edge-tts. Check your internet connection."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1458
+#: utils/voice_manager_dialog.py:1459
 msgid "Error"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1934
+#: utils/voice_manager_dialog.py:1937
 msgid ""
 "Cannot remove the current default or fallback voice. Set a different "
 "voice as default/fallback first."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1937
+#: utils/voice_manager_dialog.py:1940
 msgid "Remove Disabled"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1943
+#: utils/voice_manager_dialog.py:1946
 msgid "An install or repair is currently in progress."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1945
+#: utils/voice_manager_dialog.py:1948
 #, python-brace-format
 msgid "Removing voice '{shortname}' will cancel the operation."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1949
+#: utils/voice_manager_dialog.py:1952
 msgid "Continue?"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1950
+#: utils/voice_manager_dialog.py:1953
 msgid "Cancel Operation"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1960
+#: utils/voice_manager_dialog.py:1963
 #, python-brace-format
 msgid "Remove voice '{shortname}'?"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1962
+#: utils/voice_manager_dialog.py:1965
 #, python-brace-format
 msgid "All files under sounds/{shortname}/ will be deleted."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:1965
+#: utils/voice_manager_dialog.py:1968
 msgid "Confirm Remove"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:2023
+#: utils/voice_manager_dialog.py:2026
 msgid "Repairing"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:2023
+#: utils/voice_manager_dialog.py:2026
 msgid "Installing"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:2032
+#: utils/voice_manager_dialog.py:2035
 msgid "Finished"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:2059
+#: utils/voice_manager_dialog.py:2062
 msgid ""
 "An install or repair is currently in progress. Closing will cancel the "
 "operation."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:2066
+#: utils/voice_manager_dialog.py:2069
 msgid ""
 "One or more extra ranges have invalid values. These ranges will be "
 "discarded when closing."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:2073
+#: utils/voice_manager_dialog.py:2076
 msgid ""
 "One or more extra ranges overlap with another range. These ranges will "
 "still be saved, but may generate files that already exist."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:2082
+#: utils/voice_manager_dialog.py:2085
 #, python-brace-format
 msgid ""
 "The following installed voices are incomplete: {names}. They will not "
@@ -1399,7 +1408,7 @@ msgid ""
 " files."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:2092
+#: utils/voice_manager_dialog.py:2095
 #, python-brace-format
 msgid ""
 "The start list bib number range ({min} - {max}) is not fully covered by "
@@ -1407,15 +1416,15 @@ msgid ""
 "and will fall back to the default ding sound when announced."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:2101
+#: utils/voice_manager_dialog.py:2104
 msgid "There are issues that may affect voice playback."
 msgstr ""
 
-#: utils/voice_manager_dialog.py:2105
+#: utils/voice_manager_dialog.py:2108
 msgid "Close anyway?"
 msgstr ""
 
-#: utils/voice_manager_dialog.py:2109
+#: utils/voice_manager_dialog.py:2112
 msgid "Confirm Close"
 msgstr ""
 

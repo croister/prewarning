@@ -18,6 +18,9 @@ $ExeName = "prewarning.exe"
 $UninstallerName = "unins000.exe"
 $DeleteUserDataParam = "/DELETEUSERDATA"
 $SilentParams = @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART")
+# The first installation runs in Swedish and must set the application language.
+$InstallerLanguage = "swedish"
+$ExpectedAppLanguage = "sv"
 # Must match utils/app_dirs.py.
 $DataDirName = "PreWarning"
 $InstalledMarker = "_internal\installed.flag"
@@ -34,11 +37,11 @@ function Fail([string] $Message) {
     exit 1
 }
 
-function Install-PreWarning {
+function Install-PreWarning([string[]] $Extra = @()) {
     $scope = if ($AllUsers) { "/ALLUSERS" } else { "/CURRENTUSER" }
     $log = Join-Path $env:RUNNER_TEMP "setup.log"
     $p = Start-Process -Wait -PassThru -FilePath $Installer `
-        -ArgumentList ($SilentParams + @($scope, "/LOG=`"$log`""))
+        -ArgumentList ($SilentParams + @($scope, "/LOG=`"$log`"") + $Extra)
     if ($p.ExitCode -ne 0) {
         Get-Content $log -Tail 40
         Fail "the installer exited with code $($p.ExitCode)"
@@ -63,8 +66,13 @@ function Uninstall-PreWarning([string] $InstallDir, [string[]] $Extra = @()) {
 
 Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $Settings, $LocalData
 
-Write-Host "--- install"
-Install-PreWarning
+Write-Host "--- install in $InstallerLanguage"
+Install-PreWarning @("/LANG=$InstallerLanguage")
+$languageLine = Select-String -Path $SettingsFile -Pattern '^\s*language\s*=\s*(\S+)'
+if (-not $languageLine) { Fail "the installer did not write the language to $SettingsFile" }
+$language = $languageLine.Matches[0].Groups[1].Value
+if ($language -ne $ExpectedAppLanguage) { Fail "the language is $language, expected $ExpectedAppLanguage" }
+Write-Host "The installer set the application language to $language"
 $installDir = Get-InstallDir
 $expectedParent = if ($AllUsers) { $env:ProgramFiles } else { Join-Path $env:LOCALAPPDATA "Programs" }
 if (-not $installDir.StartsWith($expectedParent, [StringComparison]::OrdinalIgnoreCase)) {
@@ -91,9 +99,12 @@ Get-Content $LogFile -Tail 20
 $written = Get-ChildItem -Recurse -File $installDir | Where-Object { $_.LastWriteTime -gt $stamp }
 if ($written) { Fail "files were written inside ${installDir}: $($written.FullName -join ', ')" }
 
-Write-Host "--- upgrade in place"
-Install-PreWarning
+Write-Host "--- upgrade in place, in English"
+Install-PreWarning @("/LANG=english")
 if ((Get-InstallDir) -ne $installDir) { Fail "the upgrade installed in a different folder" }
+if (-not (Select-String -Quiet -Path $SettingsFile -Pattern "^\s*language\s*=\s*$ExpectedAppLanguage\s*$")) {
+    Fail "the upgrade changed the language in $SettingsFile"
+}
 
 Write-Host "--- uninstall, keeping the user data"
 Uninstall-PreWarning $installDir

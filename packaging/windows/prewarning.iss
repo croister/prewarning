@@ -6,6 +6,8 @@
 ;   StagingDir         the staged application directory
 ;   OutputDir          where to write the installer
 ;   ProjectDir         the project directory (for LICENSE and favicon.ico)
+;   LanguagesInclude   the generated [Languages] and [CustomMessages], see
+;                      packaging/windows/installer_messages.py
 
 #ifndef AppVersion
   #error AppVersion must be defined
@@ -22,7 +24,11 @@
 #ifndef ProjectDir
   #error ProjectDir must be defined
 #endif
+#ifndef LanguagesInclude
+  #error LanguagesInclude must be defined
+#endif
 
+; Must match APP_NAME in installer_messages.py.
 #define AppName "PreWarning"
 #define AppExeName "prewarning.exe"
 #define AppPublisher "Christian Lindblom"
@@ -34,6 +40,13 @@
 #define DataDirName "PreWarning"
 #define SettingsDir "{userappdata}\" + DataDirName
 #define LocalDataDir "{localappdata}\" + DataDirName
+; The user's settings file and its bundled default, see utils/app_dirs.py.
+#define SettingsFileName "prewarning.ini"
+#define BundledSettingsFile "{app}\_internal\config\" + SettingsFileName
+; Where the application reads its language, see prewarning.py
+; CONFIG_OPTION_LANGUAGE and utils/config.py SECTION_COMMON.
+#define LanguageSection "Common"
+#define LanguageKey "language"
 ; Passed to a silent uninstall to also delete the user data.
 #define DeleteUserDataParam "/DELETEUSERDATA"
 
@@ -69,12 +82,18 @@ OutputBaseFilename={#AppName}-{#AppVersion}-setup
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
+; Use the Windows display language when the installer has it, and only ask
+; otherwise.
+ShowLanguageDialog=auto
+LanguageDetectionMethod=uilanguage
 ; Close a running PreWarning before files are replaced.
 CloseApplications=yes
 RestartApplications=no
 
-[Languages]
-Name: "english"; MessagesFile: "compiler:Default.isl"
+; The languages and the translated custom messages, including AppLanguageCode,
+; the application language written to the user's settings on the first
+; installation.
+#include LanguagesInclude
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
@@ -115,6 +134,29 @@ begin
   DelTree(ExpandConstant('{#LocalDataDir}'), True, True, True);
 end;
 
+{ On the first installation for this user, create the settings file from the
+  bundled default with the language chosen in the installer. An existing
+  settings file is never changed, so upgrades keep the user's language. }
+procedure WriteInitialSettings;
+var
+  SettingsFile: String;
+begin
+  SettingsFile := ExpandConstant('{#SettingsDir}\{#SettingsFileName}');
+  if FileExists(SettingsFile) then
+    Exit;
+  if not ForceDirectories(ExpandConstant('{#SettingsDir}')) then
+    Exit;
+  if not FileCopy(ExpandConstant('{#BundledSettingsFile}'), SettingsFile, True) then
+    Exit;
+  SetIniString('{#LanguageSection}', '{#LanguageKey}', CustomMessage('AppLanguageCode'), SettingsFile);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+    WriteInitialSettings;
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep <> usPostUninstall then
@@ -124,10 +166,10 @@ begin
     if HasDeleteUserDataParam then
       DeleteUserData;
   end
-  else if MsgBox('Do you also want to delete your {#AppName} settings, voices and logs?' + #13#10#13#10 +
+  else if MsgBox(CustomMessage('DeleteUserDataQuestion') + #13#10#13#10 +
       ExpandConstant('{#SettingsDir}') + #13#10 +
       ExpandConstant('{#LocalDataDir}') + #13#10#13#10 +
-      'Choose No to keep them for a later installation.',
+      CustomMessage('DeleteUserDataKeepHint'),
       mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
     DeleteUserData;
 end;
