@@ -20,6 +20,12 @@
       "matchManagers": ["pyenv"],
       "groupName": "Python version",
       "enabled": true
+    },
+    {
+      "description": "Ubuntu 24.04 sets the minimum glibc (2.39) of the Linux builds: the build runner stays on it, and the package tests check that minimum. Update it by hand together with the README and packaging/linux/nfpm.yaml.",
+      "matchPackageNames": ["ubuntu"],
+      "matchCurrentVersion": "24.04",
+      "enabled": false
     }
   ]
 }
