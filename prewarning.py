@@ -158,6 +158,7 @@ _HEADER_MIN_FONT_SIZE = 8
 _HEADER_DOT_CAP_HEIGHT_RATIO = 1.5
 
 _cap_height_cache: dict[str, int] = {}
+_CAP_HEIGHT_MAX_BITMAP_SIZE = 4096
 
 
 def _cap_height(font: wx.Font) -> int:
@@ -171,22 +172,31 @@ def _cap_height(font: wx.Font) -> int:
     cached = _cap_height_cache.get(key)
     if cached is not None:
         return cached
-    dc = wx.MemoryDC()
+    # Measure on a DC with a valid bitmap: without one, GTK can return a
+    # nonsense extent when no fonts are configured.
+    dc = wx.MemoryDC(wx.Bitmap(1, 1))
     dc.SetFont(font)
     extent = dc.GetTextExtent("H")
-    width, height = max(1, extent.GetWidth()), max(1, extent.GetHeight())
-    bitmap = wx.Bitmap(width, height)
-    dc.SelectObject(bitmap)
-    dc.SetBackground(wx.WHITE_BRUSH)
-    dc.Clear()
-    dc.SetTextForeground(wx.BLACK)
-    dc.DrawText("H", 0, 0)
     dc.SelectObject(wx.NullBitmap)
+    width = min(max(1, extent.GetWidth()), _CAP_HEIGHT_MAX_BITMAP_SIZE)
+    height = min(max(1, extent.GetHeight()), _CAP_HEIGHT_MAX_BITMAP_SIZE)
+    fallback = max(1, round(height * 0.5))
+    try:
+        bitmap = wx.Bitmap(width, height)
+        dc.SelectObject(bitmap)
+        dc.SetBackground(wx.WHITE_BRUSH)
+        dc.Clear()
+        dc.SetTextForeground(wx.BLACK)
+        dc.DrawText("H", 0, 0)
+        dc.SelectObject(wx.NullBitmap)
+    except AssertionError as e:  # wx.wxAssertionError, missing from the stubs
+        _logger.warning("Unable to measure the capital letter height: %s", e)
+        return fallback
     image = bitmap.ConvertToImage()
     inked_rows = [
         y for y in range(height) if any(image.GetRed(x, y) < 128 for x in range(width))
     ]
-    cap_height = inked_rows[-1] - inked_rows[0] + 1 if inked_rows else height
+    cap_height = inked_rows[-1] - inked_rows[0] + 1 if inked_rows else fallback
     _cap_height_cache[key] = cap_height
     return cap_height
 

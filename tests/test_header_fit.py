@@ -100,3 +100,23 @@ def test_cap_height_scales_with_font_size(header):
     _set_size(header, 60)
     large = prewarning._cap_height(header.header_label.GetFont())
     assert large == pytest.approx(3 * small, rel=0.1)
+
+
+def test_cap_height_falls_back_when_the_bitmap_cannot_be_drawn(header, monkeypatch):
+    """Without configured fonts, GTK can fail to create the measuring bitmap."""
+    _set_size(header, 37)
+    font = header.header_label.GetFont()
+    prewarning._cap_height_cache.clear()
+    real_bitmap = wx.Bitmap
+
+    def bitmap(width, height, *args):
+        if (width, height) == (1, 1):
+            return real_bitmap(width, height, *args)
+        raise wx.wxAssertionError('C++ assertion "cr && cairo_status(cr) == 0"')
+
+    monkeypatch.setattr(prewarning.wx, "Bitmap", bitmap)
+    cap_height = prewarning._cap_height(font)
+    monkeypatch.undo()
+    assert 0 < cap_height < header.header_label.GetCharHeight()
+    # The fallback is not cached, so a later successful measurement is used.
+    assert font.GetNativeFontInfoDesc() not in prewarning._cap_height_cache
