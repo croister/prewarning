@@ -76,10 +76,15 @@ Debian 13 or Fedora 40 and later.
 |---|---|---|
 | `prewarning_<version>_amd64.deb` | `sudo apt install ./prewarning_<version>_amd64.deb` | `sudo apt remove prewarning` |
 | `prewarning-<version>.x86_64.rpm` | `sudo dnf install ./prewarning-<version>.x86_64.rpm` | `sudo dnf remove prewarning` |
+| `prewarning-<version>-x86_64.pkg.tar.zst` | `sudo pacman -U prewarning-<version>-x86_64.pkg.tar.zst` | `sudo pacman -R prewarning` |
 | `PreWarning-<version>-x86_64.AppImage` | `chmod +x PreWarning-*.AppImage`, then run it | Delete the file |
 | `prewarning-<version>-linux.zip` | Unzip and run `prewarning` | Delete the folder |
 
-The `.deb` and `.rpm` packages add PreWarning to the application menu. An
+On Arch Linux, CachyOS and Manjaro you can instead install the AUR package
+[`prewarning-bin`](https://aur.archlinux.org/packages/prewarning-bin) with an
+AUR helper, for example `paru -S prewarning-bin`, which also keeps it updated.
+
+The `.deb`, `.rpm` and Arch packages add PreWarning to the application menu. An
 AppImage only appears there if you use a tool such as Gear Lever or
 AppImageLauncher. Removing a package keeps your settings and voices; see below.
 
@@ -88,8 +93,8 @@ AppImageLauncher. Removing a package keeps your settings and voices; see below.
 The zip download is portable: settings, logs, saved state and voices are kept
 next to the application, in the `config`, `logs`, `data` and `sounds` folders.
 
-The `.deb`, `.rpm` and AppImage install PreWarning in a read-only location,
-so it keeps these files in your home directory instead:
+The `.deb`, `.rpm`, Arch package and AppImage install PreWarning in a
+read-only location, so it keeps these files in your home directory instead:
 
 | Files | Location |
 |---|---|

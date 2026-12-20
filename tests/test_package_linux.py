@@ -79,6 +79,7 @@ def test_appdir_layout(pyinstaller_output, tmp_path):
     ("argv", "message"),
     [
         (["--version", "1", "--formats", "deb"], "--nfpm"),
+        (["--version", "1", "--formats", "archlinux"], "--nfpm"),
         (["--version", "1", "--formats", "appimage"], "--appimagetool"),
         (["--version", "1", "--formats", "snap"], "unknown formats"),
     ],
@@ -101,3 +102,59 @@ def test_nfpm_config_reads_the_staging_directory():
     staged = package_linux.STAGING_DIR / "prewarning"
     relative = staged.relative_to(package_linux.PROJECT_DIR).as_posix()
     assert f"src: {relative}\n" in package_linux.NFPM_CONFIG.read_text()
+
+
+_READELF_OUTPUT = """
+Dynamic section at offset 0x2d8 contains 3 entries:
+  Tag        Type                         Name/Value
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/opt/hostedtoolcache/Python/3.15.2/x64/lib]
+ 0x000000000000000f (RPATH)              Library rpath: [$ORIGIN:$ORIGIN/../wxpython.libs]
+"""
+
+
+def test_parse_runpaths():
+    assert package_linux.parse_runpaths(_READELF_OUTPUT) == [
+        "/opt/hostedtoolcache/Python/3.15.2/x64/lib",
+        "$ORIGIN",
+        "$ORIGIN/../wxpython.libs",
+    ]
+
+
+def test_parse_runpaths_without_entries():
+    assert package_linux.parse_runpaths("Shared library: [libc.so.6]") == []
+
+
+@pytest.mark.parametrize(
+    ("runpath", "allowed"),
+    [
+        ("$ORIGIN/../lib", True),
+        ("/usr/lib/x86_64-linux-gnu/pulseaudio", True),
+        ("/opt/hostedtoolcache/Python/3.15.2/x64/lib", False),
+        ("/home/runner/work/lib", False),
+    ],
+)
+def test_allowed_runpath_prefixes(runpath, allowed):
+    assert runpath.startswith(package_linux.ALLOWED_RUNPATH_PREFIXES) is allowed
+
+
+@pytest.mark.parametrize(
+    ("version", "expected"),
+    [
+        ("2.4.0", "2.4.0"),
+        ("2.4.0-dev", "2.4.0dev"),
+        ("2.4.0-dev+abc1234", "2.4.0dev_abc1234"),
+    ],
+)
+def test_archlinux_version(version, expected):
+    result = package_linux.archlinux_version(version)
+    assert result == expected
+    assert "-" not in result
+
+
+def test_archlinux_config_keeps_the_version_as_given(tmp_path, monkeypatch):
+    monkeypatch.setattr(package_linux, "STAGING_DIR", tmp_path)
+    config = package_linux.nfpm_config_for("archlinux").read_text()
+    assert "version_schema: none\n" in config
+    assert "version_schema: semver" not in config
+    assert package_linux.nfpm_config_for("deb") == package_linux.NFPM_CONFIG

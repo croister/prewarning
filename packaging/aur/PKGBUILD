@@ -1,0 +1,26 @@
+# Maintainer: Christian Lindblom <croister@croister.se>
+#
+# Repackages the Arch Linux package attached to the GitHub release, which is
+# built from the PyInstaller bundle in CI. See README.md for how to update it.
+pkgname=prewarning-bin
+pkgver=2.4.0
+pkgrel=1
+pkgdesc="Pre-warning for orienteering relays"
+arch=('x86_64')
+url="https://github.com/croister/prewarning"
+license=('LGPL-3.0-only')
+depends=('glibc' 'libxcb' 'wayland' 'libdrm' 'fontconfig' 'hicolor-icon-theme')
+provides=('prewarning')
+conflicts=('prewarning')
+# The bundle contains its own Python runtime and libraries; stripping or
+# splitting debug symbols would break it.
+options=('!strip' '!debug')
+_package="prewarning-${pkgver}-1-${CARCH}.pkg.tar.zst"
+source=("${_package}::${url}/releases/download/v${pkgver}/${_package}")
+noextract=("${_package}")
+sha256sums=('0000000000000000000000000000000000000000000000000000000000000000')
+
+package() {
+  bsdtar -xf "${srcdir}/${_package}" -C "${pkgdir}" \
+    --exclude .PKGINFO --exclude .MTREE --exclude .BUILDINFO --exclude .INSTALL
+}
