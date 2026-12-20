@@ -88,22 +88,53 @@ The `.deb`, `.rpm` and Arch packages add PreWarning to the application menu. An
 AppImage only appears there if you use a tool such as Gear Lever or
 AppImageLauncher. Removing a package keeps your settings and voices; see below.
 
+## Installing on Windows
+
+Each [release](https://github.com/croister/prewarning/releases) has an
+installer, `PreWarning-<version>-setup.exe`, and a portable zip,
+`prewarning-<version>-windows.zip`, which runs without installing.
+
+The installer installs PreWarning for your user account without administrator
+rights. To install it for all users of the computer instead, choose
+**Install for all users** when it starts; this needs administrator rights.
+Installing a newer version over an older one upgrades it and keeps your
+settings.
+
+The installer is not signed yet, so Windows may show "Windows protected your
+PC". Choose **More info**, then **Run anyway**.
+
+To remove PreWarning, uninstall it in **Settings → Apps → Installed apps**.
+The uninstaller asks whether to also delete your settings, voices and logs.
+
+For automated installs, the installer and uninstaller take these options:
+
+| Command | Effect |
+|---|---|
+| `PreWarning-<version>-setup.exe /VERYSILENT /CURRENTUSER` | Install for the current user without questions |
+| `PreWarning-<version>-setup.exe /VERYSILENT /ALLUSERS` | Install for all users (run as administrator) |
+| `unins000.exe /VERYSILENT` | Uninstall and keep the settings and voices |
+| `unins000.exe /VERYSILENT /DELETEUSERDATA` | Uninstall and delete the settings and voices of the current user |
+
+`unins000.exe` is in the installation folder.
+
 ## Where PreWarning stores its files
 
 The zip download is portable: settings, logs, saved state and voices are kept
 next to the application, in the `config`, `logs`, `data` and `sounds` folders.
 
-The `.deb`, `.rpm`, Arch package and AppImage install PreWarning in a
-read-only location, so it keeps these files in your home directory instead:
+The `.deb`, `.rpm`, Arch package, AppImage and Windows installer install
+PreWarning in a location you cannot write to, so it keeps these files in your
+home directory instead:
 
-| Files | Location |
-|---|---|
-| Settings | `~/.config/prewarning` |
-| Voices and sounds | `~/.local/share/prewarning/sounds` |
-| Saved state and logs | `~/.local/state/prewarning` |
+| Files | Linux | Windows |
+|---|---|---|
+| Settings | `~/.config/prewarning` | `%APPDATA%\PreWarning` |
+| Voices and sounds | `~/.local/share/prewarning/sounds` | `%LOCALAPPDATA%\PreWarning\sounds` |
+| Saved state | `~/.local/state/prewarning` | `%LOCALAPPDATA%\PreWarning\data` |
+| Logs | `~/.local/state/prewarning/logs` | `%LOCALAPPDATA%\PreWarning\logs` |
 
-These follow `XDG_CONFIG_HOME`, `XDG_DATA_HOME` and `XDG_STATE_HOME` when they
-are set. On the first start, the default settings and the bundled voices are
+On Linux these follow `XDG_CONFIG_HOME`, `XDG_DATA_HOME` and `XDG_STATE_HOME`
+when they are set. On the first start, the default settings and the bundled voices are
 copied there. Settings from a portable copy are not copied over.
 
 ## Development
