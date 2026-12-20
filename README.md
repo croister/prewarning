@@ -121,21 +121,46 @@ For automated installs, the installer and uninstaller take these options:
 
 `unins000.exe` is in the installation folder.
 
+## Installing on macOS
+
+Each [release](https://github.com/croister/prewarning/releases) has a disk
+image and a portable zip for each kind of Mac. They need macOS 12 Monterey or
+newer.
+
+| Mac | Disk image | Portable zip |
+|---|---|---|
+| Apple Silicon (M1 and later) | `PreWarning-<version>-macos-arm64.dmg` | `prewarning-<version>-macos-arm64.zip` |
+| Intel | `PreWarning-<version>-macos-x86_64.dmg` | `prewarning-<version>-macos-x86_64.zip` |
+
+To see which kind you have, choose **Apple menu → About This Mac**: it shows
+**Chip** for Apple Silicon and **Processor** for Intel.
+
+To install, open the disk image and drag **PreWarning** to **Applications**.
+The portable zip contains the same app, which you can run from any folder.
+To remove PreWarning, move it from Applications to the Bin.
+
+PreWarning is not notarized by Apple yet, so macOS blocks it the first time
+it is opened. Close the message, open **System Settings → Privacy & Security**,
+choose **Open Anyway** next to the message about PreWarning, and confirm.
+
 ## Where PreWarning stores its files
 
-The zip download is portable: settings, logs, saved state and voices are kept
-next to the application, in the `config`, `logs`, `data` and `sounds` folders.
+The Linux and Windows zip downloads are portable: settings, logs, saved state
+and voices are kept next to the application, in the `config`, `logs`, `data`
+and `sounds` folders.
 
 The `.deb`, `.rpm`, Arch package, AppImage and Windows installer install
 PreWarning in a location you cannot write to, so it keeps these files in your
-home directory instead:
+home directory instead. On macOS, both the disk image and the zip keep them in
+your Library folder, because macOS may run a downloaded app from a read-only
+location.
 
-| Files | Linux | Windows |
-|---|---|---|
-| Settings | `~/.config/prewarning` | `%APPDATA%\PreWarning` |
-| Voices and sounds | `~/.local/share/prewarning/sounds` | `%LOCALAPPDATA%\PreWarning\sounds` |
-| Saved state | `~/.local/state/prewarning` | `%LOCALAPPDATA%\PreWarning\data` |
-| Logs | `~/.local/state/prewarning/logs` | `%LOCALAPPDATA%\PreWarning\logs` |
+| Files | Linux | Windows | macOS |
+|---|---|---|---|
+| Settings | `~/.config/prewarning` | `%APPDATA%\PreWarning` | `~/Library/Application Support/PreWarning` |
+| Voices and sounds | `~/.local/share/prewarning/sounds` | `%LOCALAPPDATA%\PreWarning\sounds` | `~/Library/Application Support/PreWarning/sounds` |
+| Saved state | `~/.local/state/prewarning` | `%LOCALAPPDATA%\PreWarning\data` | `~/Library/Application Support/PreWarning/data` |
+| Logs | `~/.local/state/prewarning/logs` | `%LOCALAPPDATA%\PreWarning\logs` | `~/Library/Logs/PreWarning` |
 
 On Linux these follow `XDG_CONFIG_HOME`, `XDG_DATA_HOME` and `XDG_STATE_HOME`
 when they are set. On the first start, the default settings and the bundled voices are

@@ -113,11 +113,24 @@ jobs:
         include:
           - os: windows-latest
             target: windows
-          - os: macos-latest
-            target: macos
+          # Separate builds for Apple Silicon and Intel Macs: the wheels of
+          # wxPython, numpy, cffi and miniaudio are not universal2.
+          - os: macos-15
+            target: macos-arm64
+            arch: arm64
+            python_platform: aarch64-apple-darwin
+          - os: macos-15-intel
+            target: macos-x86_64
+            arch: x86_64
+            python_platform: x86_64-apple-darwin
           - os: ubuntu-24.04
             target: linux
     runs-on: ${{ matrix.os }}
+    env:
+      # The oldest supported macOS; with --python-platform, uv installs wheels
+      # that run on it. Must match MACOS_MINIMUM_VERSION in
+      # scripts/package_macos.py. Ignored on Linux and Windows.
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
@@ -149,13 +162,18 @@ jobs:
       - name: Install Linux system dependencies
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libnotify-dev libsdl2-2.0-0
-      - run: uv sync --group dev
+      - run: >-
+          uv sync --group dev
+          ${{ matrix.python_platform && format('--python-platform {0}', matrix.python_platform) || '' }}
         env:
           # On Linux, bundle uv's relocatable Python: the runner's Python has
           # an absolute RUNPATH into /opt/hostedtoolcache in its libraries.
           UV_PYTHON_PREFERENCE: ${{ runner.os == 'Linux' && 'only-managed' || 'managed' }}
       - name: Build with PyInstaller
         run: uv run python scripts/package.py
+        env:
+          # Keep the wheels uv sync chose for the minimum macOS version.
+          UV_NO_SYNC: "1"
       - name: Download Linux packaging tools
         if: runner.os == 'Linux'
         env:
@@ -244,19 +262,40 @@ jobs:
           path: dist/packages/*-setup.exe
           archive: false
           if-no-files-found: error
-      - name: Rename dist directory
-        shell: bash
-        run: |
-          python -c '
-          import os
-          name = "prewarning.app" if os.path.isdir("dist/prewarning.app") else "prewarning"
-          os.rename(os.path.join("dist", name), "prewarning-${{ steps.version.outputs.version }}-${{ matrix.target }}")
-          '
-      - name: Upload artifacts
+      - name: Build macOS disk image and portable zip
+        if: runner.os == 'macOS'
+        run: >-
+          uv run --no-sync python scripts/package_macos.py
+          --version "${{ steps.version.outputs.version }}"
+          --arch "${{ matrix.arch }}"
+      - name: Upload macOS disk image
+        if: runner.os == 'macOS'
         uses: actions/upload-artifact@v7
         with:
-          name: prewarning-${{ steps.version.outputs.version }}-${{ matrix.target }}
-          path: prewarning-${{ steps.version.outputs.version }}-${{ matrix.target }}
+          path: dist/packages/*.dmg
+          archive: false
+          if-no-files-found: error
+      # The portable zips are created here and uploaded unzipped, because
+      # artifact zips drop the executable bits and symlinks.
+      - name: Create portable zip
+        if: runner.os != 'macOS'
+        shell: bash
+        env:
+          PORTABLE_NAME: prewarning-${{ steps.version.outputs.version }}-${{ matrix.target }}
+        run: |
+          mkdir -p dist/packages
+          mv dist/prewarning "$PORTABLE_NAME"
+          if [ "$RUNNER_OS" = Windows ]; then
+            pwsh -NoProfile -Command "Compress-Archive -Path '$PORTABLE_NAME' -DestinationPath 'dist/packages/$PORTABLE_NAME.zip'"
+          else
+            zip -qry "dist/packages/$PORTABLE_NAME.zip" "$PORTABLE_NAME"
+          fi
+      - name: Upload portable zip
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/packages/prewarning-*.zip
+          archive: false
+          if-no-files-found: error
 
   package-test:
     name: Test (${{ matrix.format }} package)
@@ -339,9 +378,44 @@ jobs:
           -Installer (Get-ChildItem installer/*-setup.exe).FullName
           -AllUsers:$${{ matrix.scope == 'all users' }}
 
+  macos-test:
+    name: Test (macOS ${{ matrix.arch }})
+    needs: [build]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+          - os: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: PreWarning-*-macos-${{ matrix.arch }}.dmg
+          path: packages
+          merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: prewarning-*-macos-${{ matrix.arch }}.zip
+          path: packages
+          merge-multiple: true
+      - name: Install from the disk image and start PreWarning
+        run: |
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" packages/*.dmg
+          ditto "$RUNNER_TEMP/dmg/PreWarning.app" /Applications/PreWarning.app
+          hdiutil detach "$RUNNER_TEMP/dmg"
+          sh packaging/macos/smoke_test.sh /Applications/PreWarning.app
+      - name: Start PreWarning from the portable zip
+        run: |
+          ditto -x -k packages/*.zip "$RUNNER_TEMP/portable"
+          sh packaging/macos/smoke_test.sh "$RUNNER_TEMP/portable/PreWarning.app"
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build, package-test, installer-test]
+    needs: [build, package-test, installer-test, macos-test]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -350,8 +424,14 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          pattern: prewarning-*
+          pattern: prewarning-*.zip
           path: release-artifacts
+          merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: PreWarning-*.dmg
+          path: release-artifacts
+          merge-multiple: true
       - uses: actions/download-artifact@v8
         with:
           pattern: prewarning_*.deb
@@ -377,22 +457,14 @@ jobs:
           pattern: PreWarning-*-setup.exe
           path: windows-installers
           merge-multiple: true
-      - name: Create archives and GitHub Release
+      - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cd release-artifacts
-          # Zip the portable builds only; the pattern above also matches the
-          # .rpm and Arch artifacts, which are attached from linux-packages.
-          for d in */; do
-            case "$d" in
-              *-linux/ | *-macos/ | *-windows/) zip -r "${d%/}.zip" "$d" ;;
-            esac
-          done
           gh release create "${{ github.ref_name }}" \
             --title "${{ github.ref_name }}" \
             --generate-notes \
-            *.zip ../linux-packages/* ../windows-installers/*
+            release-artifacts/* linux-packages/* windows-installers/*
       - uses: actions/checkout@v7
         with:
           ref: master
