@@ -27,6 +27,7 @@ from punchsources import COMMON_PUNCH_SOURCE, PUNCH_SOURCES
 from punchsources._base import PunchListener
 from startlistsources import COMMON_START_LIST_SOURCE, START_LIST_SOURCES
 from utils.about_dialog import AboutDialog
+from utils.app_id import set_program_name
 from utils.config import Config
 from utils.config_consumer import ConfigConsumer
 from utils.config_definitions import (
@@ -2525,6 +2526,7 @@ def _init_language():
 
 def main():
     _init_language()
+    set_program_name()
     app = wx.App()
     frm = PreWarning()
     frm.Show()

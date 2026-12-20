@@ -89,7 +89,7 @@ if IS_MACOS:
         upx=True,
         name='prewarning.app',
         icon=icon,
-        bundle_identifier='com.prewarning.app',
+        bundle_identifier='se.croister.PreWarning',
     )
 else:
     coll = COLLECT(

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>se.croister.PreWarning</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LGPL-3.0-only</project_license>
+
+  <name>PreWarning</name>
+  <summary>Pre-warning for orienteering relays</summary>
+
+  <developer id="se.croister">
+    <name>Christian Lindblom</name>
+  </developer>
+
+  <description>
+    <p>
+      PreWarning performs the pre-warning at an orienteering relay. When a
+      runner passes the pre-warning control, it shows the punch time, bib
+      number and relay leg on a large display and reads the bib number out
+      through the speakers.
+    </p>
+    <p>Punches can be fetched from:</p>
+    <ul>
+      <li>roc.olresultat.se</li>
+      <li>the OLA MySQL database</li>
+      <li>the MeOS Information Server</li>
+    </ul>
+    <p>
+      Bib numbers and relay legs are looked up in the OLA MySQL database, the
+      MeOS Information Server or an IOF 3.0 start list file.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">se.croister.PreWarning.desktop</launchable>
+
+  <url type="homepage">https://github.com/croister/prewarning</url>
+  <url type="bugtracker">https://github.com/croister/prewarning/issues</url>
+  <url type="vcs-browser">https://github.com/croister/prewarning</url>
+
+  <content_rating type="oars-1.1"/>
+
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+
+  <releases>
+    <release version="2.3.0" date="2026-08-22"/>
+    <release version="2.2.2" date="2026-06-29"/>
+    <release version="2.2.1" date="2026-06-20"/>
+    <release version="2.2.0" date="2026-06-20"/>
+  </releases>
+</component>

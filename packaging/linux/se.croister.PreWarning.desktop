@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=PreWarning
+GenericName=Relay Pre-Warning
+Comment=Show and announce incoming teams at an orienteering relay
+Exec=prewarning
+Icon=se.croister.PreWarning
+Terminal=false
+Categories=Utility;
+Keywords=orienteering;relay;pre-warning;punch;MeOS;OLA;
+StartupNotify=true
+StartupWMClass=se.croister.PreWarning

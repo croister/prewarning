@@ -28,6 +28,18 @@ jobs:
       - name: Audit (Dependencies)
         run: uv audit --preview-features audit
 
+  desktop-metadata:
+    name: Lint (Desktop metadata)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install validators
+        run: sudo apt-get update && sudo apt-get install -y desktop-file-utils appstream
+      - name: Validate desktop entry
+        run: desktop-file-validate packaging/linux/se.croister.PreWarning.desktop
+      - name: Validate MetaInfo
+        run: appstreamcli validate --no-net packaging/linux/se.croister.PreWarning.metainfo.xml
+
   codespell:
     name: Lint (Spelling)
     runs-on: ubuntu-latest
@@ -94,7 +106,7 @@ jobs:
 
   build:
     name: Build (${{ matrix.target }})
-    needs: [yamllint, audit, codespell, ruff, i18n, test, typecheck]
+    needs: [yamllint, audit, desktop-metadata, codespell, ruff, i18n, test, typecheck]
     strategy:
       fail-fast: false
       matrix:
