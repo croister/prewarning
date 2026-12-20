@@ -45,6 +45,7 @@ from utils.constants import (
     COLOUR_WARNING,
     CONFIGURATION_DIR,
     DING_FILENAME,
+    LOG_DIR,
     PUNCH_KEY_BIB_NUMBER,
     PUNCH_KEY_CARD_NUMBER,
     PUNCH_KEY_CONTROL_CODE,
@@ -95,10 +96,8 @@ _logger = logging.getLogger(__name__)
 
 LOGGING_CONFIGURATION_FILE_FILTER_VALUES = {
     "APPLICATION_DIR": APPLICATION_DIR,
+    "LOG_DIR": LOG_DIR,
 }
-
-# Ensure logs directory exists before logging is configured
-(APPLICATION_DIR / "logs").mkdir(exist_ok=True)
 
 
 def _filter_logging_configuration(config_dict: dict):
@@ -114,7 +113,7 @@ def _filter_logging_configuration(config_dict: dict):
 
 def _update_logging_configuration():
     # noinspection PyBroadException
-    src_path = APPLICATION_DIR / LOGGING_CONFIGURATION_FILE
+    src_path = LOGGING_CONFIGURATION_FILE
     try:
         yaml = YAML(typ="safe", pure=True)
         with open(src_path, "r") as f:

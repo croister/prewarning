@@ -202,7 +202,7 @@ class StateSaverMixin(ABC):
             data_dir = DATA_DIR
 
         if not data_dir.is_dir():
-            data_dir.mkdir()
+            data_dir.mkdir(parents=True, exist_ok=True)
 
         self.state_saver_groups = {
             runtime_state_group.state_file_name: _StateSaverGroup(

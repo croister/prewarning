@@ -24,12 +24,9 @@ from utils.config import (
     ConfigSectionDefinition,
 )
 from utils.config_definitions import Path, VerificationResult
-from utils.constants import AUDIO_EXTENSION, DING_FILENAME
+from utils.constants import AUDIO_EXTENSION, DING_FILENAME, SOUNDS_DIR
 from utils.i18n import N_
 from utils.singleton import Singleton
-
-SOUNDS_DIR = "sounds"
-
 
 _VM_KEY_DEFAULT_COUNTRY = "defaultcountry"
 _VM_KEY_DEFAULT_VOICE = "defaultvoice"
@@ -101,9 +98,7 @@ class SoundFolder(LoggingEventHandler, Singleton):
 
     def get_sounds_dir(self) -> Path:
         if self._sounds_dir_location is None:
-            self._sounds_dir_location = (
-                Path(__file__).resolve().parent.parent.absolute() / SOUNDS_DIR
-            )
+            self._sounds_dir_location = SOUNDS_DIR
         return self._sounds_dir_location
 
     @staticmethod
