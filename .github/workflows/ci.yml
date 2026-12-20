@@ -150,6 +150,10 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libnotify-dev libsdl2-2.0-0
       - run: uv sync --group dev
+        env:
+          # On Linux, bundle uv's relocatable Python: the runner's Python has
+          # an absolute RUNPATH into /opt/hostedtoolcache in its libraries.
+          UV_PYTHON_PREFERENCE: ${{ runner.os == 'Linux' && 'only-managed' || 'managed' }}
       - name: Build with PyInstaller
         run: uv run python scripts/package.py
       - name: Download Linux packaging tools
@@ -205,6 +209,13 @@ jobs:
           path: dist/packages/*.AppImage
           archive: false
           if-no-files-found: error
+      - name: Upload Arch Linux package
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/packages/*.pkg.tar.zst
+          archive: false
+          if-no-files-found: error
       - name: Rename dist directory
         shell: bash
         run: |
@@ -239,6 +250,14 @@ jobs:
             artifact: prewarning-*.rpm
             image: fedora:44
             install: dnf install -y findutils xorg-x11-server-Xvfb xorg-x11-xauth ./packages/*.rpm
+            install_dir: /opt/prewarning
+            run: prewarning
+          - format: Arch Linux
+            artifact: prewarning-*.pkg.tar.zst
+            image: archlinux:latest
+            install: >-
+              pacman -Syu --noconfirm --needed findutils xorg-server-xvfb xorg-xauth &&
+              pacman -U --noconfirm ./packages/*.pkg.tar.zst
             install_dir: /opt/prewarning
             run: prewarning
           - format: AppImage
@@ -298,13 +317,18 @@ jobs:
           pattern: PreWarning-*.AppImage
           path: linux-packages
           merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: prewarning-*.pkg.tar.zst
+          path: linux-packages
+          merge-multiple: true
       - name: Create archives and GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd release-artifacts
           # Zip the portable builds only; the pattern above also matches the
-          # .rpm artifact, which is attached from linux-packages instead.
+          # .rpm and Arch artifacts, which are attached from linux-packages.
           for d in */; do
             case "$d" in
               *-linux/ | *-macos/ | *-windows/) zip -r "${d%/}.zip" "$d" ;;
