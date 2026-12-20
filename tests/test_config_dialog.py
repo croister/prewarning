@@ -17,6 +17,7 @@ from utils.config_dialog import (
     ConfigSectionPanel,
     FilterableChoiceDialog,
 )
+from utils.theme import error_background_colour
 
 # ---------------------------------------------------------------------------
 # ConfigOptionValidator
@@ -94,7 +95,7 @@ class TestConfigOptionValidator:
         v.SetWindow(ctrl)
         result = v.Validate(parent_panel)
         assert result is False
-        assert ctrl.GetBackgroundColour() == wx.Colour("pink")
+        assert ctrl.GetBackgroundColour() == error_background_colour()
         assert ctrl.GetToolTip() is not None
         grandparent.GetParent().Destroy()
 

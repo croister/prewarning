@@ -6,6 +6,7 @@ import wx
 import wx.html
 
 from utils.i18n import _
+from utils.theme import link_text_colour
 
 APP_ICON_PATH = str(Path(__file__).resolve().parent.parent / "favicon.ico")
 
@@ -16,7 +17,9 @@ class AboutDialog(wx.Frame):
 
         app_icon = wx.Icon(APP_ICON_PATH, wx.BITMAP_TYPE_ICO)
         self.SetIcon(app_icon)
-        self.SetBackgroundColour(wx.WHITE)
+        background = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW)
+        text = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOWTEXT)
+        self.SetBackgroundColour(background)
 
         main_sizer = wx.BoxSizer(wx.VERTICAL)
 
@@ -35,11 +38,18 @@ class AboutDialog(wx.Frame):
         main_sizer.Add(title_sizer, 0, wx.ALL, 12)
 
         self._html = WxHTML(self)
+        self._html.SetBackgroundColour(background)
         main_sizer.Add(self._html, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
 
         self.SetSizer(main_sizer)
 
-        contents = (
+        body_colours = (
+            f'bgcolor="{background.GetAsString(wx.C2S_HTML_SYNTAX)}" '
+            f'text="{text.GetAsString(wx.C2S_HTML_SYNTAX)}" '
+            f'link="{link_text_colour().GetAsString(wx.C2S_HTML_SYNTAX)}"'
+        )
+        contents = f"<body {body_colours}>"
+        contents += (
             "<p><b>" + _("Author:") + "</b> Christian Lindblom<br>"
             '<a href="mailto:croister@croister.se">croister@croister.se</a></p>'
         )
@@ -77,7 +87,7 @@ class AboutDialog(wx.Frame):
                     contents += f"<tr><td>{dist_name}</td><td>{ver}</td></tr>"
         except importlib.metadata.PackageNotFoundError:
             pass
-        contents += "</table>"
+        contents += "</table></body>"
 
         self._html.SetPage(contents)
         wx.CallAfter(self._fit_to_dialog)

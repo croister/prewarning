@@ -23,6 +23,7 @@ from utils.config_definitions import (
     VerificationResult,
 )
 from utils.i18n import N_, _
+from utils.theme import error_background_colour, success_background_colour
 
 
 def _default_value(option_definition: ConfigOptionDefinition):
@@ -167,7 +168,7 @@ class ConfigOptionValidator(wx.Validator):
         validation_errors = self.config_option_definition.validate(value)
 
         if len(validation_errors) > 0:
-            control.SetBackgroundColour(wx.Colour("pink"))
+            control.SetBackgroundColour(error_background_colour())
             control.SetToolTip("\n".join(validation_errors))
             control.SetFocus()
             control.Refresh()
@@ -930,7 +931,7 @@ class ConfigSectionPanel(wx.Panel):
         self.update()
 
         if not result:
-            button.SetBackgroundColour(wx.Colour("pink"))
+            button.SetBackgroundColour(error_background_colour())
             if isinstance(result, VerificationError):
                 button.SetToolTip(_(result.message))
             else:
@@ -942,7 +943,7 @@ class ConfigSectionPanel(wx.Panel):
             message = _(MSG_SUCCESS)
             if isinstance(result, VerificationResult) and result.message is not None:
                 message = _(MSG_SUCCESS_FMT).format(result.message)
-            button.SetBackgroundColour(wx.GREEN)
+            button.SetBackgroundColour(success_background_colour())
             button.SetToolTip(message)
             button.Refresh()
 
@@ -963,7 +964,7 @@ class ConfigSectionPanel(wx.Panel):
             return
 
         if isinstance(select_result, SelectionError):
-            button.SetBackgroundColour(wx.Colour("pink"))
+            button.SetBackgroundColour(error_background_colour())
             button.SetToolTip(_(select_result.message))
             if button.IsShownOnScreen() and button.IsEnabled():
                 button.SetFocus()
@@ -1040,7 +1041,7 @@ class ConfigSectionPanel(wx.Panel):
 
                 self.update()
 
-                button.SetBackgroundColour(wx.GREEN)
+                button.SetBackgroundColour(success_background_colour())
                 button.SetToolTip(_(MSG_SUCCESS))
                 button.Refresh()
             else:
