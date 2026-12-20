@@ -8,6 +8,12 @@ on:
     branches: [master]
   workflow_dispatch:
 
+# One run at a time per pull request, branch or tag. A new run on a pull
+# request or a manual run cancels the older one; runs from pushes to master and
+# release tags are never cancelled, they wait for the previous run instead.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
   yamllint:
