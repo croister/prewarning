@@ -38,6 +38,13 @@ from utils.edge_tts import (
 )
 from utils.i18n import N_, _
 from utils.sound import Sound
+from utils.theme import (
+    attention_background_colour,
+    dim_text_colour,
+    error_background_colour,
+    ok_text_colour,
+    warning_text_colour,
+)
 from validators.validation_error import ValidationError
 
 logger = logging.getLogger(__name__)
@@ -70,10 +77,6 @@ STAR_EMPTY = "☆"
 
 COLOR_PLAY_GREEN = wx.Colour(0, 160, 0)
 COLOR_PLAY_GRAY = wx.Colour(140, 140, 140)
-COLOR_NOTE_TEXT = wx.Colour(140, 140, 140)
-COLOR_DIM_LABEL = wx.Colour(100, 100, 100)
-COLOR_INCOMPLETE_ROW = wx.Colour(255, 220, 100)
-COLOR_RANGE_ERROR = wx.Colour(255, 200, 200)
 
 PLAY_COL_WIDTH = 28
 SHORTNAME_COL_WIDTH = 220
@@ -856,12 +859,12 @@ class VoiceManagerDialog(wx.Dialog):
             self.range_panel,
             label=f"{DEFAULT_RANGE_START} - {DEFAULT_RANGE_END}",
         )
-        fixed_label.SetForegroundColour(COLOR_DIM_LABEL)
+        fixed_label.SetForegroundColour(dim_text_colour())
         fixed_row.Add(fixed_label)
         fixed_note = wx.StaticText(
             self.range_panel, label="  " + _("(always generated)")
         )
-        fixed_note.SetForegroundColour(COLOR_NOTE_TEXT)
+        fixed_note.SetForegroundColour(dim_text_colour())
         fixed_row.Add(fixed_note)
         self.range_sizer.Add(fixed_row, flag=wx.BOTTOM, border=6)
 
@@ -1003,13 +1006,13 @@ class VoiceManagerDialog(wx.Dialog):
 
         if fully_covered:
             self._bib_status_label.SetLabel(STATUS_COMPLETE + " " + _("Covered"))
-            self._bib_status_label.SetForegroundColour(wx.Colour(0, 128, 0))
+            self._bib_status_label.SetForegroundColour(ok_text_colour())
             self._bib_add_range_btn.Disable()
         else:
             self._bib_status_label.SetLabel(
                 STATUS_INCOMPLETE + " " + _("Not fully covered")
             )
-            self._bib_status_label.SetForegroundColour(wx.Colour(200, 120, 0))
+            self._bib_status_label.SetForegroundColour(warning_text_colour())
             self._bib_add_range_btn.Enable()
 
         self._bib_status_label.SetToolTip(tooltip.strip())
@@ -1111,7 +1114,7 @@ class VoiceManagerDialog(wx.Dialog):
 
     def _validate_all_range_rows(self) -> tuple[bool, bool]:
         bg_ok = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW)
-        bg_bad = COLOR_RANGE_ERROR
+        bg_bad = error_background_colour()
 
         parsed_indices: set[int] = set()
         parsed: list[tuple[int, int, int]] = []
@@ -1758,7 +1761,9 @@ class VoiceManagerDialog(wx.Dialog):
                 STATUS_COMPLETE if iv.complete else STATUS_INCOMPLETE,
             )
             if not iv.complete:
-                self.installed_list.SetItemBackgroundColour(idx, COLOR_INCOMPLETE_ROW)
+                self.installed_list.SetItemBackgroundColour(
+                    idx, attention_background_colour()
+                )
             self.installed_list.SetItem(
                 idx,
                 COL_INST_DEFAULT,

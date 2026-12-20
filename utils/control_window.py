@@ -7,6 +7,7 @@ import wx
 
 from utils.constants import COLOUR_OK
 from utils.i18n import N_, _
+from utils.status_dot import StatusDot
 
 # Column indices for recent pre-warnings
 _COL_TIME = 0
@@ -18,6 +19,7 @@ _MAX_RECENT_PREWARNINGS = 10
 # Section border
 _BORDER = 8
 _INNER_BORDER = 4
+_STATUS_DOT_DIAMETER = 48
 
 
 class ControlWindow(wx.Frame):
@@ -104,15 +106,12 @@ class ControlWindow(wx.Frame):
         )
 
         # Big status dot
-        self._status_dot = wx.StaticText(
-            self._health_box.GetStaticBox(),
-            label="\u2b24",
+        health_static_box = self._health_box.GetStaticBox()
+        self._status_dot = StatusDot(
+            health_static_box,
+            diameter=health_static_box.FromDIP(_STATUS_DOT_DIAMETER),
+            colour=COLOUR_OK,
         )
-        dot_font = self._status_dot.GetFont()
-        dot_font.SetPointSize(48)
-        self._status_dot.SetFont(dot_font)
-        self._status_dot.SetMinSize(wx.Size(70, 80))
-        self._status_dot.SetForegroundColour(COLOUR_OK)
         self._status_dot.Bind(wx.EVT_LEFT_DOWN, self._on_status_dot_click)
         health_content_sizer.Add(
             self._status_dot,
@@ -211,7 +210,7 @@ class ControlWindow(wx.Frame):
         self, colour: wx.Colour, tooltip: str, actionable: bool = False
     ) -> None:
         """Update the status dot colour, tooltip, and cursor."""
-        self._status_dot.SetForegroundColour(colour)
+        self._status_dot.SetColour(colour)
         self._status_dot.SetToolTip(tooltip)
         if actionable:
             self._status_dot.SetCursor(wx.Cursor(wx.CURSOR_HAND))

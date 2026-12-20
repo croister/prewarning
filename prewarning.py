@@ -41,7 +41,6 @@ from utils.constants import (
     AUDIO_EXTENSION,
     COLOUR_ERROR,
     COLOUR_OK,
-    COLOUR_OK_TEXT,
     COLOUR_WARNING,
     CONFIGURATION_DIR,
     DING_FILENAME,
@@ -66,6 +65,14 @@ from utils.i18n import N_, _, set_language
 from utils.meos_info_server import MeosInfoServer
 from utils.screen_sleep import ScreenSleepInhibitor
 from utils.sound import Sound, get_all_sounds, verify_sound
+from utils.status_dot import StatusDot
+from utils.theme import (
+    error_text_colour,
+    header_background_colour,
+    header_text_colour,
+    ok_text_colour,
+    warning_text_colour,
+)
 from utils.version import __version__
 from utils.voice_manager_dialog import VoiceManagerDialog
 
@@ -827,8 +834,9 @@ class PreWarning(
 
         self.main_panel_sizer = wx.BoxSizer(wx.VERTICAL)
 
-        # The color for the header
-        self.header_color = wx.LIGHT_GREY
+        # The colours for the header
+        self.header_color = header_background_colour()
+        header_text = header_text_colour()
 
         # Create the header panel
         self.header_panel = wx.Panel(
@@ -841,21 +849,23 @@ class PreWarning(
         # Create the header label
         self.header_label = wx.StaticText(self.header_panel, label=_("Pre-Warning"))
         self.header_label.SetBackgroundColour(self.header_color)
+        self.header_label.SetForegroundColour(header_text)
 
         self.header_panel_sizer.Add(
             self.header_label, proportion=0, flag=wx.ALIGN_CENTER_VERTICAL
         )
 
         # Create the health indicator
-        self.health_indicator = wx.StaticText(self.header_panel, label=" \u2b24 ")
+        self.health_indicator = StatusDot(
+            self.header_panel, diameter=self.header_panel.FromDIP(16), colour=COLOUR_OK
+        )
         self.health_indicator.SetBackgroundColour(self.header_color)
-        self.health_indicator.SetForegroundColour(COLOUR_OK)
         self.health_indicator.SetToolTip(_("All systems OK"))
         self.health_indicator.Bind(wx.EVT_LEFT_DOWN, self._on_health_indicator_click)
         self.header_panel_sizer.Add(
             self.health_indicator,
             proportion=0,
-            flag=wx.ALIGN_CENTER_VERTICAL,
+            flag=wx.ALIGN_CENTER_VERTICAL | wx.LEFT | wx.RIGHT,
         )
 
         # Spacer to push clock to the right
@@ -866,6 +876,7 @@ class PreWarning(
             self.header_panel, label="00:00:00"
         )
         self.time_label.SetBackgroundColour(self.header_color)
+        self.time_label.SetForegroundColour(header_text)
 
         self.header_panel_sizer.Add(
             self.time_label, proportion=0, flag=wx.RIGHT, border=5
@@ -1087,7 +1098,7 @@ class PreWarning(
         header_font = header_font.Bold()
         self.header_label.SetFont(header_font)
 
-        self.health_indicator.SetFont(header_font)
+        self._resize_health_indicator()
 
         self.time_label.SetFont(header_font)
 
@@ -1105,6 +1116,15 @@ class PreWarning(
         self._update_column_sizes()
 
         wx.CallAfter(self._remove_non_visible_rows)
+
+    def _resize_health_indicator(self):
+        """Size the header status dot relative to the header text height."""
+        char_height = self.header_label.GetCharHeight()
+        diameter = max(8, int(char_height * 0.55))
+        self.health_indicator.SetDiameter(diameter)
+        item = self.header_panel_sizer.GetItem(self.health_indicator)
+        if item is not None:
+            item.SetBorder(max(4, diameter // 3))
 
     def _update_column_sizes(self):
         self.prewarning_grid.Freeze()
@@ -1516,14 +1536,14 @@ class PreWarning(
 
         # Build tooltip
         if status == HealthStatus.OK:
-            self.health_indicator.SetForegroundColour(COLOUR_OK)
+            self.health_indicator.SetColour(COLOUR_OK)
             tooltip = _("All systems OK") + "\n\n" + "\n".join(stats_lines)
         elif status == HealthStatus.WARNING:
-            self.health_indicator.SetForegroundColour(COLOUR_WARNING)
+            self.health_indicator.SetColour(COLOUR_WARNING)
             issue_lines = "\n".join(f"\u2022 {i.message}" for i in issues)
             tooltip = issue_lines + "\n\n" + "\n".join(stats_lines)
         else:
-            self.health_indicator.SetForegroundColour(COLOUR_ERROR)
+            self.health_indicator.SetColour(COLOUR_ERROR)
             issue_lines = "\n".join(f"\u2022 {i.message}" for i in issues)
             tooltip = issue_lines + "\n\n" + "\n".join(stats_lines)
 
@@ -1640,12 +1660,12 @@ class PreWarning(
         punch_issues = self._check_punch_source_health()
         if punch_issues:
             colour = (
-                COLOUR_ERROR
+                error_text_colour()
                 if punch_issues[0].status == HealthStatus.ERROR
-                else COLOUR_WARNING
+                else warning_text_colour()
             )
         else:
-            colour = COLOUR_OK_TEXT
+            colour = ok_text_colour()
         health_items.append(
             (
                 _("Punch source"),
@@ -1656,7 +1676,9 @@ class PreWarning(
         )
         for issue in punch_issues:
             issue_colour = (
-                COLOUR_ERROR if issue.status == HealthStatus.ERROR else COLOUR_WARNING
+                error_text_colour()
+                if issue.status == HealthStatus.ERROR
+                else warning_text_colour()
             )
             health_items.append(
                 (
@@ -1694,12 +1716,12 @@ class PreWarning(
         sls_issues = self._check_start_list_source_health()
         if sls_issues:
             colour = (
-                COLOUR_ERROR
+                error_text_colour()
                 if sls_issues[0].status == HealthStatus.ERROR
-                else COLOUR_WARNING
+                else warning_text_colour()
             )
         else:
-            colour = COLOUR_OK_TEXT
+            colour = ok_text_colour()
         health_items.append(
             (
                 _("Start list source"),
@@ -1710,7 +1732,9 @@ class PreWarning(
         )
         for issue in sls_issues:
             issue_colour = (
-                COLOUR_ERROR if issue.status == HealthStatus.ERROR else COLOUR_WARNING
+                error_text_colour()
+                if issue.status == HealthStatus.ERROR
+                else warning_text_colour()
             )
             health_items.append(
                 (
@@ -1736,7 +1760,7 @@ class PreWarning(
                 (
                     _("Screen sleep"),
                     _("Prevented"),
-                    COLOUR_OK_TEXT,
+                    ok_text_colour(),
                     _("Whether the display is prevented from turning off."),
                 )
             )
@@ -1786,7 +1810,9 @@ class PreWarning(
         if voice_issues:
             issue = voice_issues[0]
             colour = (
-                COLOUR_ERROR if issue.status == HealthStatus.ERROR else COLOUR_WARNING
+                error_text_colour()
+                if issue.status == HealthStatus.ERROR
+                else warning_text_colour()
             )
             health_items.append(
                 (
@@ -1801,7 +1827,7 @@ class PreWarning(
                 (
                     _("Voice check"),
                     _("OK"),
-                    COLOUR_OK_TEXT,
+                    ok_text_colour(),
                     _("Checks that voices are installed and complete."),
                 )
             )
