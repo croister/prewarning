@@ -402,6 +402,8 @@ jobs:
           pattern: prewarning-*-macos-${{ matrix.arch }}.zip
           path: packages
           merge-multiple: true
+          # Keep the zip as uploaded; it is unpacked with ditto below.
+          skip-decompress: true
       - name: Install from the disk image and start PreWarning
         run: |
           hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" packages/*.dmg
@@ -427,6 +429,8 @@ jobs:
           pattern: prewarning-*.zip
           path: release-artifacts
           merge-multiple: true
+          # Attach the portable zips as they are instead of unpacking them.
+          skip-decompress: true
       - uses: actions/download-artifact@v8
         with:
           pattern: PreWarning-*.dmg
