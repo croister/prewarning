@@ -125,6 +125,10 @@ def _default_tooltip(function: str) -> str:
         raise ValueError(TOOLTIP_ERR_INVALID_FUNCTION.format(function))
 
 
+def _max_min_width(items: list[wx.SizerItem]) -> int:
+    return max((item.CalcMin().GetWidth() for item in items), default=0)
+
+
 class ConfigOptionValidator(wx.Validator):
     def __repr__(self) -> str:
         return f"ConfigOptionValidator({self.config_section_definition.name}, {self.config_option_definition.name})"
@@ -310,6 +314,11 @@ class ConfigSectionPanel(wx.Panel):
 
         self._tracking_controls: dict[str, wx.Window] = {}
         self._tracking_dirty: dict[str, bool] = {}
+
+        # Grid items whose minimum width is aligned across all sections.
+        self._label_items: list[wx.SizerItem] = []
+        self._input_items: list[wx.SizerItem] = []
+        self._button_items: list[wx.SizerItem] = []
         self._destroyed = False
 
         self.Bind(wx.EVT_WINDOW_DESTROY, self._on_window_destroy)
@@ -455,7 +464,9 @@ class ConfigSectionPanel(wx.Panel):
                 )
             option_label.SetToolTip(description)
 
-            self.options_sizer.Add(option_label, 0, wx.ALL, UI_BORDER)
+            self._label_items.append(
+                self.options_sizer.Add(option_label, 0, wx.ALL, UI_BORDER)
+            )
 
             validator = ConfigOptionValidator(
                 option_definition, self.config_section_definition, self.config
@@ -525,7 +536,9 @@ class ConfigSectionPanel(wx.Panel):
                         )
                     )
 
-            self.options_sizer.Add(option_input, 1, wx.ALL | wx.EXPAND, UI_BORDER)
+            self._input_items.append(
+                self.options_sizer.Add(option_input, 1, wx.ALL | wx.EXPAND, UI_BORDER)
+            )
 
             if isinstance(option_definition, RuntimeStateOptionDefinition):
                 self._tracking_controls[option_definition_name] = option_input
@@ -581,8 +594,10 @@ class ConfigSectionPanel(wx.Panel):
                 if not option_definition.is_enabled(self.config_section):
                     option_verify_button.Disable()
 
-            self.options_sizer.Add(
-                option_buttons_sizer, 0, wx.TOP | wx.BOTTOM, UI_BORDER
+            self._button_items.append(
+                self.options_sizer.Add(
+                    option_buttons_sizer, 0, wx.TOP | wx.BOTTOM, UI_BORDER
+                )
             )
 
         self.options_sizer.AddGrowableCol(0, 1)
@@ -710,6 +725,28 @@ class ConfigSectionPanel(wx.Panel):
                     option_verify_button.Disable()
                 if option_select_button is not None:
                     option_select_button.Disable()
+
+    def column_min_widths(self) -> tuple[int, int, int]:
+        """Return the minimum widths of the label, input and button columns."""
+        return (
+            _max_min_width(self._label_items),
+            _max_min_width(self._input_items),
+            _max_min_width(self._button_items),
+        )
+
+    def set_column_min_widths(self, widths: tuple[int, int, int]) -> None:
+        """Set the minimum widths of the label, input and button columns."""
+        label_width, input_width, button_width = widths
+        for items, width in (
+            (self._label_items, label_width),
+            (self._input_items, input_width),
+            (self._button_items, button_width),
+        ):
+            for item in items:
+                if item.IsSizer():
+                    item.GetSizer().SetMinSize(wx.Size(width, 0))
+                else:
+                    item.SetMinSize(wx.Size(width, -1))
 
     def _mark_dirty_if_tracking(self, event: wx.CommandEvent):
         control = event.GetEventObject()
@@ -1152,7 +1189,16 @@ class ConfigDialog(wx.Dialog):
         button_sizer.Add(self.button_cancel)
         button_sizer.Realize()
 
-        scroll_panel.SetSizer(self.sections_sizer)
+        self._align_section_columns()
+
+        # GTK draws overlay scrollbars on top of the content; keep the
+        # rightmost buttons clear of the vertical scrollbar.
+        scrolled_content_sizer = wx.BoxSizer(wx.HORIZONTAL)
+        scrolled_content_sizer.Add(self.sections_sizer, proportion=1, flag=wx.EXPAND)
+        scrolled_content_sizer.AddSpacer(
+            max(0, wx.SystemSettings.GetMetric(wx.SYS_VSCROLL_X, scroll_panel))
+        )
+        scroll_panel.SetSizer(scrolled_content_sizer)
         scroll_panel.SetupScrolling()
 
         main_sizer.Add(scroll_panel, proportion=1, flag=wx.EXPAND)
@@ -1163,6 +1209,23 @@ class ConfigDialog(wx.Dialog):
 
         self.SetSizer(main_sizer)
         self.Fit()
+
+    def _align_section_columns(self) -> None:
+        """Give each grid column the same minimum width in every section.
+
+        Each section lays out its own grid, so without this the inputs and
+        buttons of different sections start at different positions.
+        """
+        all_widths = [panel.column_min_widths() for panel in self._panels]
+        if not all_widths:
+            return
+        widths = (
+            max(w[0] for w in all_widths),
+            max(w[1] for w in all_widths),
+            max(w[2] for w in all_widths),
+        )
+        for panel in self._panels:
+            panel.set_column_min_widths(widths)
 
     def update_visibility(self) -> None:
         assert self.sections_sizer is not None

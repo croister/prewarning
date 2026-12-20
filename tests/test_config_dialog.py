@@ -428,6 +428,37 @@ class TestConfigDialog:
         parent.Destroy()
         dialog.Destroy()
 
+    def test_sections_share_column_widths(self, wx_app):
+        """Inputs and buttons line up although the sections differ in content."""
+        parent = wx.Frame(None)
+        long_label = ConfigSectionDefinition("a", "A")
+        long_label.option_definitions["o"] = ConfigOptionDefinition(
+            "o", "A much longer option label", str, "desc", default_value="x"
+        )
+        short_label = ConfigSectionDefinition("b", "B")
+        short_label.option_definitions["p"] = ConfigOptionDefinition(
+            "p", "Short", bool, "desc", default_value=False
+        )
+        cfg = MagicMock(spec=Config)
+        cfg.CONFIG_SECTION_DEFINITIONS = {"a": long_label, "b": short_label}
+        cfg.get_section.return_value = MagicMock()
+        cfg.config_sections = {"a": MagicMock(), "b": MagicMock()}
+
+        dialog = ConfigDialog(cfg, parent)
+        dialog.SetSize(wx.Size(600, 400))
+        dialog.Layout()
+        for panel in dialog._panels:
+            panel.GetParent().Layout()
+            panel.Layout()
+
+        widths = [list(p.options_sizer.GetColWidths()) for p in dialog._panels]
+        assert widths[0] == widths[1]
+        assert dialog._panels[0].column_min_widths() == (
+            dialog._panels[1].column_min_widths()
+        )
+        parent.Destroy()
+        dialog.Destroy()
+
 
 class TestFilterableChoiceDialog:
     def test_create_and_get_string_selection(self, wx_app):
