@@ -79,11 +79,24 @@ def test_fit_uses_same_font_for_title_and_clock(header):
     )
 
 
-def test_dot_matches_capital_letter_height(header):
+def test_dot_is_larger_than_capital_letters(header):
     _set_size(header, 40)
-    dc = wx.ClientDC(header.header_label)
-    dc.SetFont(header.header_label.GetFont())
-    metrics = dc.GetFontMetrics()
-    assert header.health_indicator.GetDiameter() == (
-        metrics.ascent - metrics.internalLeading
+    cap_height = prewarning._cap_height(header.header_label.GetFont())
+    assert header.health_indicator.GetDiameter() == round(
+        cap_height * prewarning._HEADER_DOT_CAP_HEIGHT_RATIO
     )
+
+
+def test_cap_height_is_smaller_than_line_height(header):
+    _set_size(header, 40)
+    font = header.header_label.GetFont()
+    cap_height = prewarning._cap_height(font)
+    assert 0 < cap_height < header.header_label.GetCharHeight()
+
+
+def test_cap_height_scales_with_font_size(header):
+    _set_size(header, 20)
+    small = prewarning._cap_height(header.header_label.GetFont())
+    _set_size(header, 60)
+    large = prewarning._cap_height(header.header_label.GetFont())
+    assert large == pytest.approx(3 * small, rel=0.1)

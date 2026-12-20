@@ -155,6 +155,40 @@ _ANNOUNCE_KEY_SOUND = "sound"
 _HEADER_SIDE_MARGIN = 2
 _HEADER_BORDER = 1
 _HEADER_MIN_FONT_SIZE = 8
+_HEADER_DOT_CAP_HEIGHT_RATIO = 1.5
+
+_cap_height_cache: dict[str, int] = {}
+
+
+def _cap_height(font: wx.Font) -> int:
+    """Return the height in pixels of a capital letter drawn in the font.
+
+    The drawn pixels are measured because the font metrics differ between
+    platforms: GTK reports no internal leading, so the ascent there is much
+    larger than the capital letters, while Windows reports it.
+    """
+    key = font.GetNativeFontInfoDesc()
+    cached = _cap_height_cache.get(key)
+    if cached is not None:
+        return cached
+    dc = wx.MemoryDC()
+    dc.SetFont(font)
+    extent = dc.GetTextExtent("H")
+    width, height = max(1, extent.GetWidth()), max(1, extent.GetHeight())
+    bitmap = wx.Bitmap(width, height)
+    dc.SelectObject(bitmap)
+    dc.SetBackground(wx.WHITE_BRUSH)
+    dc.Clear()
+    dc.SetTextForeground(wx.BLACK)
+    dc.DrawText("H", 0, 0)
+    dc.SelectObject(wx.NullBitmap)
+    image = bitmap.ConvertToImage()
+    inked_rows = [
+        y for y in range(height) if any(image.GetRed(x, y) < 128 for x in range(width))
+    ]
+    cap_height = inked_rows[-1] - inked_rows[0] + 1 if inked_rows else height
+    _cap_height_cache[key] = cap_height
+    return cap_height
 
 
 def _get_supported_languages() -> list[str]:
@@ -1125,11 +1159,9 @@ class PreWarning(
         self._resize_health_indicator()
 
     def _resize_health_indicator(self):
-        """Size the header status dot to the capital letter height of the header."""
-        dc = wx.ClientDC(self.header_label)
-        dc.SetFont(self.header_label.GetFont())
-        metrics = dc.GetFontMetrics()
-        diameter = max(8, metrics.ascent - metrics.internalLeading)
+        """Size the header status dot relative to the header's capital letters."""
+        cap_height = _cap_height(self.header_label.GetFont())
+        diameter = max(8, round(cap_height * _HEADER_DOT_CAP_HEIGHT_RATIO))
         self.health_indicator.SetDiameter(diameter)
         item = self.header_panel_sizer.GetItem(self.health_indicator)
         if item is not None:
