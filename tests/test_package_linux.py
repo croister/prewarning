@@ -1,0 +1,103 @@
+import importlib.util
+import os
+from pathlib import Path
+
+import pytest
+
+from utils import app_dirs, app_id
+
+_SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "package_linux.py"
+_spec = importlib.util.spec_from_file_location("package_linux", _SCRIPT)
+assert _spec is not None and _spec.loader is not None
+package_linux = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(package_linux)
+
+
+@pytest.fixture
+def pyinstaller_output(tmp_path) -> Path:
+    """A minimal PyInstaller 6 onedir layout."""
+    app = tmp_path / "dist" / "prewarning"
+    internal = app / "_internal"
+    (internal / "config").mkdir(parents=True)
+    (internal / "config" / "prewarning.ini").write_text("[Common]\n")
+    executable = app / "prewarning"
+    executable.write_text("#!/bin/sh\n")
+    executable.chmod(0o755)
+    return app
+
+
+def test_constants_match_the_application():
+    assert package_linux.APP_ID == app_id.APP_ID
+    assert package_linux.INSTALLED_MARKER_NAME == app_dirs.INSTALLED_MARKER_NAME
+
+
+def test_marker_goes_next_to_the_bundled_resources(pyinstaller_output, tmp_path):
+    staged = package_linux.stage_app(pyinstaller_output, tmp_path / "staging")
+    assert (staged / "_internal" / app_dirs.INSTALLED_MARKER_NAME).is_file()
+    assert not (staged / app_dirs.INSTALLED_MARKER_NAME).exists()
+
+
+def test_staging_leaves_the_pyinstaller_output_unchanged(pyinstaller_output, tmp_path):
+    package_linux.stage_app(pyinstaller_output, tmp_path / "staging")
+    marker = pyinstaller_output / "_internal" / app_dirs.INSTALLED_MARKER_NAME
+    assert not marker.exists()
+
+
+def test_staging_keeps_the_executable_bit(pyinstaller_output, tmp_path):
+    staged = package_linux.stage_app(pyinstaller_output, tmp_path / "staging")
+    assert os.access(staged / "prewarning", os.X_OK)
+
+
+def test_staging_rejects_output_without_bundled_config(tmp_path):
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    with pytest.raises(SystemExit):
+        package_linux.stage_app(empty, tmp_path / "staging")
+
+
+def test_appdir_layout(pyinstaller_output, tmp_path):
+    staged = package_linux.stage_app(pyinstaller_output, tmp_path / "staging")
+    appdir = tmp_path / "PreWarning.AppDir"
+    package_linux.build_appdir(staged, appdir)
+
+    assert os.access(appdir / "AppRun", os.X_OK)
+    assert "usr/lib/prewarning/prewarning" in (appdir / "AppRun").read_text()
+    assert (appdir / "usr" / "lib" / "prewarning" / "prewarning").is_file()
+    marker = appdir / "usr/lib/prewarning/_internal" / app_dirs.INSTALLED_MARKER_NAME
+    assert marker.is_file()
+    # appimagetool needs these at the top level.
+    assert (appdir / f"{app_id.APP_ID}.desktop").is_file()
+    assert (appdir / f"{app_id.APP_ID}.png").is_file()
+    assert os.readlink(appdir / ".DirIcon") == f"{app_id.APP_ID}.png"
+    share = appdir / "usr" / "share"
+    assert (share / "applications" / f"{app_id.APP_ID}.desktop").is_file()
+    assert (share / "metainfo" / f"{app_id.APP_ID}.appdata.xml").is_file()
+    assert (share / "icons/hicolor/256x256/apps" / f"{app_id.APP_ID}.png").is_file()
+
+
+@pytest.mark.parametrize(
+    ("argv", "message"),
+    [
+        (["--version", "1", "--formats", "deb"], "--nfpm"),
+        (["--version", "1", "--formats", "appimage"], "--appimagetool"),
+        (["--version", "1", "--formats", "snap"], "unknown formats"),
+    ],
+)
+def test_arguments_are_checked(argv, message, capsys):
+    with pytest.raises(SystemExit):
+        package_linux.parse_args(argv)
+    assert message in capsys.readouterr().err
+
+
+def test_nfpm_config_installs_every_icon():
+    config = package_linux.NFPM_CONFIG.read_text()
+    icons = package_linux.PACKAGING_DIR / "icons" / "hicolor"
+    for icon in icons.glob("*/apps/*.png"):
+        relative = icon.relative_to(package_linux.PROJECT_DIR).as_posix()
+        assert f"src: {relative}" in config
+
+
+def test_nfpm_config_reads_the_staging_directory():
+    staged = package_linux.STAGING_DIR / "prewarning"
+    relative = staged.relative_to(package_linux.PROJECT_DIR).as_posix()
+    assert f"src: {relative}\n" in package_linux.NFPM_CONFIG.read_text()

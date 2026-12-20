@@ -1,0 +1,96 @@
+# nfpm configuration for the .deb and .rpm packages.
+# Built by scripts/package_linux.py, which stages the PyInstaller output with
+# installed.flag added in build/linux/prewarning and sets PACKAGE_VERSION.
+# Paths are relative to the project directory.
+name: prewarning
+arch: amd64
+platform: linux
+version: ${PACKAGE_VERSION}
+version_schema: semver
+release: 1
+section: misc
+priority: optional
+maintainer: Christian Lindblom <croister@croister.se>
+vendor: Christian Lindblom
+homepage: https://github.com/croister/prewarning
+license: LGPL-3.0-only
+description: |-
+  Pre-warning for orienteering relays.
+  PreWarning shows the punch time, bib number and relay leg of runners passing
+  the pre-warning control on a large display and reads the bib number out
+  through the speakers. Punches are fetched from roc.olresultat.se, the OLA
+  MySQL database or the MeOS Information Server.
+
+# The application bundles its Python runtime and GTK. PyInstaller leaves out
+# the X11, Wayland and DRM client libraries on purpose, because they must
+# match the system's graphics stack, so they come from the system, as does
+# the font configuration (fontconfig).
+overrides:
+  deb:
+    depends:
+      - libc6 (>= 2.39)
+      - libxcb1
+      - libwayland-client0
+      - libwayland-cursor0
+      - libwayland-egl1
+      - libdrm2
+      - fontconfig
+  rpm:
+    depends:
+      - glibc >= 2.39
+      - libxcb.so.1()(64bit)
+      - libwayland-client.so.0()(64bit)
+      - libwayland-cursor.so.0()(64bit)
+      - libwayland-egl.so.1()(64bit)
+      - libdrm.so.2()(64bit)
+      - fontconfig
+
+contents:
+  - src: build/linux/prewarning
+    dst: /opt/prewarning
+    type: tree
+
+  - src: /opt/prewarning/prewarning
+    dst: /usr/bin/prewarning
+    type: symlink
+
+  - src: packaging/linux/se.croister.PreWarning.desktop
+    dst: /usr/share/applications/se.croister.PreWarning.desktop
+    file_info:
+      mode: 0644
+
+  - src: packaging/linux/se.croister.PreWarning.metainfo.xml
+    dst: /usr/share/metainfo/se.croister.PreWarning.metainfo.xml
+    file_info:
+      mode: 0644
+
+  # Listed file by file, so the package does not own the icon theme directories.
+  - src: packaging/linux/icons/hicolor/16x16/apps/se.croister.PreWarning.png
+    dst: /usr/share/icons/hicolor/16x16/apps/se.croister.PreWarning.png
+    file_info:
+      mode: 0644
+  - src: packaging/linux/icons/hicolor/32x32/apps/se.croister.PreWarning.png
+    dst: /usr/share/icons/hicolor/32x32/apps/se.croister.PreWarning.png
+    file_info:
+      mode: 0644
+  - src: packaging/linux/icons/hicolor/48x48/apps/se.croister.PreWarning.png
+    dst: /usr/share/icons/hicolor/48x48/apps/se.croister.PreWarning.png
+    file_info:
+      mode: 0644
+  - src: packaging/linux/icons/hicolor/64x64/apps/se.croister.PreWarning.png
+    dst: /usr/share/icons/hicolor/64x64/apps/se.croister.PreWarning.png
+    file_info:
+      mode: 0644
+  - src: packaging/linux/icons/hicolor/128x128/apps/se.croister.PreWarning.png
+    dst: /usr/share/icons/hicolor/128x128/apps/se.croister.PreWarning.png
+    file_info:
+      mode: 0644
+  - src: packaging/linux/icons/hicolor/256x256/apps/se.croister.PreWarning.png
+    dst: /usr/share/icons/hicolor/256x256/apps/se.croister.PreWarning.png
+    file_info:
+      mode: 0644
+
+  - src: LICENSE
+    dst: /usr/share/doc/prewarning/LICENSE
+    file_info:
+      mode: 0644
