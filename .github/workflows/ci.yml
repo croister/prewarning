@@ -254,7 +254,7 @@ jobs:
             # into /tmp; the packages directory must stay untouched.
             install_dir: packages
             run: env APPIMAGE_EXTRACT_AND_RUN=1 ./packages/PreWarning-*.AppImage
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     container: ${{ matrix.image }}
     env:
       DEBIAN_FRONTEND: noninteractive
