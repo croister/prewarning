@@ -1,4 +1,4 @@
-# nfpm configuration for the .deb and .rpm packages.
+# nfpm configuration for the .deb, .rpm and Arch Linux packages.
 # Built by scripts/package_linux.py, which stages the PyInstaller output with
 # installed.flag added in build/linux/prewarning and sets PACKAGE_VERSION.
 # Paths are relative to the project directory.
@@ -44,6 +44,17 @@ overrides:
       - libwayland-egl.so.1()(64bit)
       - libdrm.so.2()(64bit)
       - fontconfig
+  archlinux:
+    depends:
+      - glibc>=2.39
+      - libxcb
+      - wayland
+      - libdrm
+      - fontconfig
+      - hicolor-icon-theme
+
+archlinux:
+  packager: Christian Lindblom <croister@croister.se>
 
 contents:
   - src: build/linux/prewarning
