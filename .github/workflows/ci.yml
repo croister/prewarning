@@ -327,6 +327,19 @@ jobs:
               pacman -U --noconfirm ./packages/*.pkg.tar.zst
             install_dir: /opt/prewarning
             run: prewarning
+          - format: portable zip
+            artifact: prewarning-*-linux.zip
+            image: ubuntu:24.04
+            install: >-
+              apt-get update &&
+              apt-get install -y xvfb xauth unzip
+              libxcb1 libwayland-client0 libwayland-cursor0 libwayland-egl1 libdrm2
+              fontconfig &&
+              unzip -q packages/*.zip -d portable &&
+              mv portable/prewarning-* app
+            install_dir: app
+            run: ./app/prewarning
+            smoke_test_args: --portable
           - format: AppImage
             artifact: PreWarning-*.AppImage
             image: ubuntu:24.04
@@ -351,10 +364,14 @@ jobs:
           pattern: ${{ matrix.artifact }}
           path: packages
           merge-multiple: true
+          # Keep the zip as uploaded; it is unpacked in the install step.
+          skip-decompress: true
       - name: Install
         run: ${{ matrix.install }}
       - name: Start PreWarning
-        run: sh packaging/linux/smoke_test.sh "${{ matrix.install_dir }}" ${{ matrix.run }}
+        run: >-
+          sh packaging/linux/smoke_test.sh ${{ matrix.smoke_test_args }}
+          "${{ matrix.install_dir }}" ${{ matrix.run }}
 
   installer-test:
     name: Test (Windows installer, ${{ matrix.scope }})
@@ -377,6 +394,23 @@ jobs:
           ./packaging/windows/smoke_test.ps1
           -Installer (Get-ChildItem installer/*-setup.exe).FullName
           -AllUsers:$${{ matrix.scope == 'all users' }}
+
+  windows-zip-test:
+    name: Test (Windows portable zip)
+    needs: [build]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: prewarning-*-windows.zip
+          path: packages
+          merge-multiple: true
+          # Keep the zip as uploaded; the test unpacks it.
+          skip-decompress: true
+      - name: Start PreWarning from the portable zip
+        shell: pwsh
+        run: ./packaging/windows/smoke_test_portable.ps1 -Zip (Get-ChildItem packages/*.zip).FullName
 
   macos-test:
     name: Test (macOS ${{ matrix.arch }})
@@ -417,7 +451,7 @@ jobs:
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build, package-test, installer-test, macos-test]
+    needs: [build, package-test, installer-test, windows-zip-test, macos-test]
     runs-on: ubuntu-latest
     permissions:
       contents: write
