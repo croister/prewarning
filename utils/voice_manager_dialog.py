@@ -25,7 +25,7 @@ from utils.config_definitions import (
     SelectionType,
     VerificationResult,
 )
-from utils.constants import AUDIO_EXTENSION, TESTING_FILENAME
+from utils.constants import AUDIO_EXTENSION, SOUNDS_DIR, TESTING_FILENAME
 from utils.country_dict_by_ioc import COUNTRIES
 from utils.edge_tts import (
     EdgeTTSError,
@@ -235,8 +235,6 @@ def _drain_queue(q: Queue) -> None:
         except Empty:
             break
 
-
-SOUNDS_DIR = Path(__file__).resolve().parent.parent / "sounds"
 
 SAMPLE_NUMBERS = (7, 104, 999)  # demo samples played when clicking "Play"
 TESTING_TEXT = "Testing, one two three"

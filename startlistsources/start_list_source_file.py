@@ -22,6 +22,7 @@ from utils.config_definitions import (
 )
 from utils.config_selection import select_file
 from utils.constants import (
+    DEFAULT_FILE_DIR,
     PUNCH_KEY_BIB_NUMBER,
     PUNCH_KEY_COUNTRY,
     PUNCH_KEY_IS_LAST_LEG,
@@ -48,7 +49,7 @@ _RUNNER_KEY_CONTROL_CARD = "control_card"
 _RUNNER_KEY_COUNTRY = "country"
 _RUNNER_KEY_IS_LAST_LEG = "is_last_leg"
 
-DEFAULT_START_LIST_FILE_FOLDER = Path(__file__).resolve().parent.parent.absolute()
+DEFAULT_START_LIST_FILE_FOLDER = DEFAULT_FILE_DIR
 
 
 def _select_start_list_file(

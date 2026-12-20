@@ -95,3 +95,6 @@ test_data/
 
 # Application logs
 logs/
+
+# Marks an installed copy; added by the Linux packages only
+installed.flag
